@@ -54,10 +54,13 @@ The browser preview is at `http://127.0.0.1:5188/plugin.html?scope=global`. It u
 `npm run plugin:dev` creates and installs an isolated `usage@chatgpt-usage-dev` development marketplace through the host CLI. Saving UI source rebuilds the embedded resource; open development panels reload through MCP. Disable the development variant before validating a release variant. No host restart is automated.
 
 ```sh
-npm run plugin:build           # bundle, package and existing artifact verification
+npm run plugin:build           # bundle, package and validate the artifact
+npm run plugin:check           # accept the built MCP launcher and read-only overview
 npm run plugin:build -- --debug
 npm run check:format
 ```
+
+Run `npm run check` and use `npm run plugin:check` for MCP acceptance under the [Home verification rules](https://github.com/whzxc/home/blob/main/agents/global.md#verification).
 
 The workflow runs only when manually triggered. It builds and checks packages for both supported platforms. With `publish=true` on a matching version tag, it assembles the marketplace, advances `stable` and publishes the release archives. Source pushes, pull requests and tag creation do not trigger builds. See [distribution](docs/distribution.md).
 

@@ -30,13 +30,9 @@ await cp("dist/server", path.join(root, "plugins/usage/bin"), {
 });
 execFileSync(
   process.execPath,
-  ["tooling/check-plugin.mjs", path.join(root, "plugins/usage")],
+  ["tooling/check-plugin.mjs", path.join(root, "plugins/usage"), "--static"],
   {
     stdio: "inherit",
-    env: {
-      ...process.env,
-      ...(process.env.CI ? { CHATGPT_USAGE_NODE: process.execPath } : {}),
-    },
   },
 );
 const archive = path.resolve(

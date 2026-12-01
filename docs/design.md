@@ -41,7 +41,7 @@ The runtime focuses the row and jumps immediately to the visible area below
 the header while the range outline interpolates horizontally.
 
 ```sh
-npm run check         # Typechecks (ui, server, design-review, design), Node unit tests, check:ui
+npm run check         # Typechecks (ui, server, design-review, design), check:ui
 npm run check:ui      # Literal paint rules, >=2 feature consumer checks, token parity & allowance
 npm run check:design  # ADG strictLayers + lifecycle check & design typecheck
 npm run check:format  # Prettier verification across JS/TS/CSS/MJS
