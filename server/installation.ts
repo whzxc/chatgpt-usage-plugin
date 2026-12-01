@@ -43,7 +43,7 @@ export function installation(): string {
         "bin/codex-desktop",
         hash(files.map((f) => `${f.name}:${hash(f.bytes)}`).join("\n")),
       );
-      // Store executables must be copied out with their sibling helpers before launch.
+      // Why: Windows Store (AppX) executables must be copied out with their sibling helpers into a user-owned cache before launch.
       for (const f of files) {
         const dest = path.join(directory, f.name);
         if (!existsSync(dest) || hash(readFileSync(dest)) !== hash(f.bytes))

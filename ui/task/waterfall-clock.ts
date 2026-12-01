@@ -10,7 +10,6 @@ import type { TimeRange, ViewportSpan } from "./waterfall-range";
 
 const RANGE_TRANSITION_MS = 150;
 
-// Observe rows once per loaded/collapsed block, never measure the tree per frame.
 export function useWaterfallClock(
   origin: number | null,
   end: number,
@@ -61,8 +60,6 @@ export function useWaterfallClock(
         complete && visible.size === rows.length,
       );
     const write = (range: TimeRange) => {
-      // Batch first-visible measurements before any style writes. Offscreen
-      // rows never participate in animation or layout measurement.
       for (const id of visible) {
         const entry = labels.get(id);
         if (entry && !entry.width) {
@@ -101,7 +98,7 @@ export function useWaterfallClock(
       for (const id of visible) {
         const entry = labels.get(id);
         if (!entry) continue;
-        if (!entry.labelWidth) continue; // Stacked layout has its own label.
+        if (!entry.labelWidth) continue;
         entry.chart.style.setProperty(
           "--wf-label-left",
           `${barLabelLeft(entry.start, entry.running ? now() - entry.start : entry.elapsed, range, entry.width, entry.labelWidth)}px`,
@@ -173,7 +170,6 @@ export function useWaterfallClock(
       previous = 0;
       frame = requestAnimationFrame(tick);
     };
-    // A scroll container, when present, also owns the sticky header.
     let scrollRoot: HTMLElement | null = element.parentElement;
     while (
       scrollRoot &&

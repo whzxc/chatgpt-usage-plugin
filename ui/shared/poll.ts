@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 
-// One timer, no background requests, and no overlap with a slow response.
 export function usePoll(
   load: () => Promise<unknown>,
   delay: number,

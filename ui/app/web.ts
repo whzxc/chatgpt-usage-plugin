@@ -1,4 +1,3 @@
-// Development host uses the official bridge with the unchanged production panel.
 import {
   AppBridge,
   PostMessageTransport,

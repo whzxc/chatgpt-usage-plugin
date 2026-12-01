@@ -282,13 +282,9 @@ export class IndexStore {
           const files = new Map<string, FileState>(),
             locations: any[][] = [],
             rebuiltPaths: string[] = [];
-          // A normal thread resumes from relational rows. Multiple source copies are
-          // merged only in the writer, so rewrites/removals cannot retain stale rows.
           const sources = [file, ...siblings].sort();
           let restored = false;
           for (const source of sources) {
-            // A newly discovered copy can merge with the already indexed thread.
-            // Rewrites still rescan all copies, since their old rows must be removed.
             if (!before && source !== file) {
               const saved = String(
                 this.prepare("SELECT state FROM cursors WHERE path=?").get(

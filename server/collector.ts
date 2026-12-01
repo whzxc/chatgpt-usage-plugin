@@ -33,7 +33,6 @@ import {
   type Projection,
   type PromptSource,
 } from "./projection.js";
-// These caches are disposable. Never reinterpret another implementation's checkpoints.
 const CACHE_SCHEMA = 2;
 export const MAX_LINE = 8 * 1024 * 1024;
 export type FileState = {
@@ -68,8 +67,6 @@ export const fresh = (): FileState => ({
 });
 export const identity = (m: NonNullable<ReturnType<typeof statSync>>) =>
   `${m.dev}:${m.ino}:${m.birthtimeMs}`;
-// Callers consume each range synchronously. Reuse storage for prompt reads and
-// fingerprints instead of leaving many differently sized native allocations.
 let rangeBuffer = Buffer.alloc(512);
 function readRange(fd: number, offset: number, length: number): Buffer {
   if (rangeBuffer.length < length)
@@ -85,8 +82,6 @@ function readRange(fd: number, offset: number, length: number): Buffer {
 }
 const fingerprint = (fd: number, offset: number, length: number) =>
   hash(readRange(fd, offset, length));
-// The writer scans files serially. Reuse bounded byte storage across files;
-// yielded bytes are consumed before the iterator advances.
 const lineChunk = Buffer.allocUnsafe(64 * 1024);
 let linePending = Buffer.alloc(0);
 export function* lines(
@@ -165,13 +160,11 @@ async function oversizedCompaction(
   offset: number,
   length: number,
 ): Promise<Json | null> {
-  // Stream skipped histories without packing their strings or materializing arrays.
   const filtered = filter.asStream({
     filter:
       /^(timestamp|type|payload\.(compaction_response_id|replacement_history|message))(\.|$)/,
   });
   const strings: Record<string, string> = Object.create(null);
-  // Filter emits streamed primitive tokens; pack only the retained metadata.
   let key = "",
     value = "",
     objectDepth = 0,

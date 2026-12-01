@@ -78,7 +78,6 @@ if (design.headings.length === 0 || ui.headings.length === 0) {
     "Both design/tokens.css and ui/tokens.css need /* Heading */ section comments.",
   );
 }
-// Motion inventory can describe existing literals before the UI adopts tokens.
 const designHeadings = ui.headings.includes("Motion")
   ? design.headings
   : design.headings.filter((heading) => heading !== "Motion");
@@ -129,7 +128,6 @@ for (const key of ui.dark.keys()) {
     errors.push(`Extra dark token ${key} in ui/tokens.css`);
 }
 
-// Count actual references outside custom-property declarations.
 const uiFiles = walkFiles(path.join(root, "ui"), /\.(css|ts|tsx)$/);
 const uiUsage = new Map([...ui.light.keys()].map((k) => [k, 0]));
 for (const file of uiFiles) {

@@ -187,7 +187,6 @@ export default {
         await page.getByRole("button", { name: "关闭", exact: true }).focus();
       }
       if (name.startsWith("cup-tool-dialog-dialog-")) {
-        // Match the module specimen's 4px clearance around the existing 720px modal region.
         await page.evaluate(() => {
           const dialog = document.querySelector("dialog");
           dialog.style.top = "44px";

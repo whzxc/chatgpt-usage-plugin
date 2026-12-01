@@ -10,7 +10,7 @@ function json(value: unknown): unknown {
   }
 }
 
-// Read static arguments from code-mode wrappers. Never evaluate log contents.
+// Why: Codex code-mode wraps nested tool calls in JS exec strings; parse AST statically without evaluating untrusted logs.
 export function toolCalls(name: string, value: unknown): Call[] {
   const args = json(value);
   if (name !== "exec" || typeof args !== "string") return [{ name, args }];

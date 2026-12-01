@@ -26,7 +26,6 @@ export const freshContext = () => ({
 });
 export type ContextState = ReturnType<typeof freshContext>;
 
-// Only relative text weights, never a substitute for the observed input total.
 export function estimate(value: unknown): number {
   if (typeof value === "string") {
     const runs = /[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]+/g;
@@ -102,7 +101,6 @@ export function ingestContext(s: ContextState, record: Json, thread: string) {
       for (const kind of contextKinds) s.parts[kind] *= ratio;
     }
   }
-  // Largest-remainder rounding guarantees exact allocation even at resets.
   const values = [
     ...contextKinds.map((k) => s.parts[k]),
     ...Object.values(s.fixed),

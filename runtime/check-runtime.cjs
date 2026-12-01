@@ -1,4 +1,4 @@
-// Host internals are not a public API. Reject an incompatible runtime explicitly.
+// Why: ChatGPT/Codex bundled Node is an internal host runtime; reject unvalidated majors (outside 24.x) explicitly.
 const [major, minor] = process.versions.node.split(".").map(Number);
 if (major !== 24 || minor < 19) {
   console.error(

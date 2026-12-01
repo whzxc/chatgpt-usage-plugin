@@ -119,7 +119,6 @@ export class UsageService {
           ? Math.floor(Date.now() / 60000)
           : 0,
       ]);
-      // Full narration is read on demand; do not retain large bodies in the LRU.
       const cacheable = !(name === "usage_turn" && args.text);
       if (cacheable && !this.failure && !args.refresh && this.cache.has(key)) {
         const r = this.cache.get(key)!;

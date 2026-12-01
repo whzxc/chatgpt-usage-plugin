@@ -5,7 +5,6 @@ declare global {
     __USAGE_DEV_INITIAL_RESULT__?: unknown;
   }
 }
-// Development reload uses the same official App connection as the production panel.
 export function devReload(
   app: App,
   current: () => unknown,
@@ -52,9 +51,7 @@ export function devReload(
           );
           return;
         }
-      } catch {
-        /* Retry after a rebuild or a transient host failure. */
-      }
+      } catch {}
     if (!stopped) timer = setTimeout(poll, 1500);
   }
   window.addEventListener("pagehide", stop);

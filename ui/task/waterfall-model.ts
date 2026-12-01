@@ -76,7 +76,6 @@ export function traceSpans(
     if (row.kind === "request") roots.push(byId.get(row.id)!);
     else if (row.kind === "tool") roots.push(toolSpan(row));
     else {
-      // Reasoning's `at` is its START when a measured duration is available.
       const start = time(row.at),
         measured =
           row.kind === "reasoning" &&
@@ -96,8 +95,6 @@ export function traceSpans(
         children: [],
         text: row.summary,
       };
-      // Containment is strongest evidence; otherwise narration belongs to the
-      // next completed request. Trailing text stays with the last loaded one.
       const parent =
         requests.find(
           (r) =>
@@ -127,7 +124,6 @@ export function traceSpans(
   return roots;
 }
 
-// Folded parents keep child tool intervals in the viewport range.
 export function traceWindow(
   span: TraceSpan,
   origin: number | null,
@@ -183,9 +179,7 @@ export function toolLabel(tool: Pick<TraceTool, "name" | "preview">): string {
         ]
           .map((key) => args[key])
           .find((value) => typeof value === "string") ?? text;
-    } catch {
-      /* Indexed previews can be truncated JSON. */
-    }
+    } catch {}
   }
   const patch = text.match(/\*\*\* (?:Update|Add|Delete) File: (.+)/);
   if (patch) text = patch[1];

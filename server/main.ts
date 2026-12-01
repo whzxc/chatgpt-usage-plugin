@@ -129,6 +129,7 @@ for (const [name, schemas] of Object.entries(dataTools)) {
 registerAppResource(server, "Usage Insights", uri, {}, async () => {
   let current = html;
   const meta: Json = {
+    // Why: OpenAI MCP extensions have no sidebar display mode; the thread entrypoint selects the side panel.
     "openai/ui": {
       availableDisplayModes: ["fullscreen"],
       preferredDisplayMode: "fullscreen",

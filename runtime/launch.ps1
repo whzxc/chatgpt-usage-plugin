@@ -7,7 +7,7 @@ if (-not $nodePath) {
     foreach ($relative in @('cua_node\bin\node.exe', 'cua_node\node.exe', 'node.exe')) {
       $candidate = Join-Path $resources $relative
       if (Test-Path -LiteralPath $candidate -PathType Leaf) {
-        # Store executables need a user-owned copy, just like the bundled Codex CLI.
+        # Why: Windows Store (AppX) executables must be copied to a user-owned cache before launch.
         $state = $env:CHATGPT_USAGE_STATE_DIR
         if (-not $state) { $state = Join-Path $env:LOCALAPPDATA 'chatgpt-usage-plugin' }
         $digest = (Get-FileHash -LiteralPath $candidate -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -27,12 +27,12 @@ if (-not $nodePath) {
     }
   }
   if (-not $nodePath) {
-    # Desktop's managed workspace runtime; present only after the host installs it.
+    # Why: Fallback to Codex Desktop's optional managed runtime when the Store package has no bundled Node.
     $candidate = Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\node\node.exe'
     if (Test-Path -LiteralPath $candidate -PathType Leaf) { $nodePath = $candidate }
   }
 }
-if (-not $nodePath -or -not (Test-Path -LiteralPath $nodePath -PathType Leaf)) { throw 'Usage: supported ChatGPT/Codex host Node is unavailable. See docs/runtime.md.' }
+if (-not $nodePath -or -not (Test-Path -LiteralPath $nodePath -PathType Leaf)) { throw 'Usage: supported ChatGPT/Codex host Node is unavailable. See README.md.' }
 & $nodePath '--disable-warning=ExperimentalWarning' (Join-Path $PSScriptRoot 'check-runtime.cjs')
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $nodePath '--use-env-proxy' '--disable-warning=ExperimentalWarning' (Join-Path $PSScriptRoot 'main.mjs') @args

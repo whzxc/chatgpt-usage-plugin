@@ -13,7 +13,6 @@ export class Quota {
       previous = this.index.get("quota");
     if (now - (previous?.checked ?? 0) < (force ? 30000 : 300000)) return;
     if (!this.index.claim("quota", 30000)) return;
-    // Check again after acquiring the cross-process lease.
     const latest = this.index.get("quota");
     if (
       now - (latest?.checked ?? 0) < (force ? 30000 : 300000) ||

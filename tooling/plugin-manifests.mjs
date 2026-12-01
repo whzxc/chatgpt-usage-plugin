@@ -3,7 +3,6 @@ import { deepStrictEqual } from "node:assert/strict";
 import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 
-// Vendored official schemas: validation never fetches network resources.
 const ajv = new Ajv2020({ allErrors: true });
 const validators = {};
 for (const name of ["plugin", "mcp"]) {
@@ -32,6 +31,7 @@ export async function checkManifests(directory, version) {
   }
   if (manifest.name !== "usage" || manifest.version !== version)
     throw new Error("Portable plugin identity/version mismatch");
+  // Why: Codex stdio parser drops ${PLUGIN_ROOT} in command; extensionless ./bin/chatgpt-usage resolves .cmd on Windows via PATHEXT.
   deepStrictEqual(config.mcpServers, {
     usage: {
       type: "stdio",
@@ -40,6 +40,7 @@ export async function checkManifests(directory, version) {
       cwd: "${PLUGIN_ROOT}",
     },
   });
+  // Why: Retain legacy .codex-plugin/plugin.json and .mcp.json until supported hosts accept portable-only manifests.
   const legacy = await read(".codex-plugin/plugin.json");
   for (const key of ["name", "version", "description", "author"])
     deepStrictEqual(legacy[key], manifest[key]);

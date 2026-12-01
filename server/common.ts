@@ -10,7 +10,7 @@ import {
 import { homedir } from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-// External log formats are owned by Codex. Narrow fields as they enter projections.
+// Why: Codex JSONL schemas are external and unversioned; narrow fields as they enter projections.
 export type Json = Record<string, any>;
 export const version = __PLUGIN_VERSION__;
 declare const __PLUGIN_VERSION__: string;
@@ -41,7 +41,6 @@ export const sortedValues = <T>(map: Record<string, T>): T[] =>
     .sort()
     .map((key) => map[key]);
 export const emptyMap = <T>(): Record<string, T> => Object.create(null);
-// Byte size of parsed JSON without allocating another copy of large tool results.
 export function jsonBytes(value: unknown): number {
   if (typeof value === "string") {
     let size = Buffer.byteLength(value) + 2;
@@ -58,7 +57,8 @@ export function jsonBytes(value: unknown): number {
             : previous >= 0xd800 && previous <= 0xdbff
         )
           continue;
-        size += 3; // Lone surrogates serialize as six ASCII bytes, not U+FFFD.
+        // Why: JSON.stringify escapes lone UTF-16 surrogates as 6 ASCII bytes, while Buffer.byteLength counts 3-byte U+FFFD.
+        size += 3;
       } else size += c < 32 && ![8, 9, 10, 12, 13].includes(c) ? 5 : 1;
     }
     return size;

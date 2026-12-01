@@ -41,8 +41,6 @@ export function interpolateRange(
 }
 
 export function rangeTicks(range: TimeRange): number[] {
-  // Anchor the first label within one second of the visible start. Rounding
-  // to seconds avoids the large leading gap caused by global nice-step grids.
   const first = Math.ceil(range.start / 1000) * 1000;
   const step = Math.max(1000, Math.ceil((range.end - first) / 4 / 1000) * 1000);
   const ticks: number[] = [];
@@ -59,7 +57,6 @@ export function axisTime(ms: number): string {
     : `${Math.floor(seconds / 3600)}:${String(Math.floor(seconds / 60) % 60).padStart(2, "0")}:${tail}`;
 }
 
-// Keep metrics next to the visible bar, moving before it at the right edge.
 export function barLabelLeft(
   start: number,
   elapsed: number,

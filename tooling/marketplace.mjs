@@ -1,4 +1,3 @@
-// Assemble the same dual-platform payload formerly hosted in a separate marketplace repository.
 import { checkManifests } from "./plugin-manifests.mjs";
 import { execFileSync } from "node:child_process";
 import {

@@ -7,7 +7,7 @@ Two usage panels for **ChatGPT Desktop**: an overview of readable Codex history 
 - Account quota from the native Codex login, separate from log statistics.
 - Host theme integration and Chinese interface, keyboard controls and reduced motion.
 
-The TypeScript backend and React UI are bundled. Installed packages reuse a compatible ChatGPT/Codex host Node; users do not need to install Node, npm or Rust. This depends on host internals and is limited to the runtime layouts described in [runtime support](docs/runtime.md). The plugin does not create or modify tasks. It reports readable Codex history on this device, not all ChatGPT conversations or account-wide billing.
+The TypeScript backend and React UI are bundled. Installed packages reuse a compatible ChatGPT/Codex host Node; users do not need to install Node, npm or Rust. This depends on host internals and is limited to the layouts in [runtime support](#runtime-support). The plugin does not create or modify tasks. It reports readable Codex history on this device, not all ChatGPT conversations or account-wide billing.
 
 ## Installation
 
@@ -37,6 +37,14 @@ Usage reads local Codex logs without modifying them. Task text, tool arguments a
 
 The plugin writes disposable index/cache files in its own state directory. Quota is fetched through the host CLI using its existing login; public price feeds receive no task records or credentials. This is not an offline-only plugin. Only readable local JSONL history is covered; compressed `.jsonl.zst` archives and other devices are excluded.
 
+## Runtime support
+
+Installed packages bundle JavaScript and OS launchers and require a host-managed Node `24.19+` (`24.x` line) with SQLite, worker threads and `fetch`, without falling back to `node` on `PATH`:
+
+- **macOS Apple Silicon**: looks for `ChatGPT.app` or `Codex.app` in `/Applications` and `~/Applications` (`Contents/Resources/cua_node/bin/node`).
+- **Windows x64**: looks for the user’s `OpenAI.Codex` Store package (copying Store executables into a user-owned plugin cache) or the desktop-managed runtime at `%USERPROFILE%/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node.exe`. Windows installed-host discovery is implemented but has not yet been verified on an installed Windows host.
+- **Environment variables**: `CHATGPT_USAGE_NODE` selects an explicit Node binary for development, CI or diagnostics (still validated against 24.19+ `24.x`). `CODEX_HOME` selects the native history/login directory. `CHATGPT_USAGE_STATE_DIR` overrides the disposable cache directory (default `~/.local/state/chatgpt-usage-plugin` on macOS, `%LOCALAPPDATA%/chatgpt-usage-plugin` on Windows). `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` apply to public price feed refreshes.
+
 ## Development
 
 Use Node 24.19+ (24.x) and npm on Apple Silicon macOS or Windows x64. Rust is not used.
@@ -57,30 +65,19 @@ The browser preview is at `http://127.0.0.1:5188/plugin.html?scope=global`. It u
 npm run plugin:build           # bundle, package and validate the artifact
 npm run plugin:check           # accept the built MCP launcher and read-only overview
 npm run plugin:build -- --debug
+npm run check:design
 npm run check:format
 ```
 
 Run `npm run check` and use `npm run plugin:check` for MCP acceptance under the [Home verification rules](https://github.com/whzxc/home/blob/main/agents/global.md#verification).
 
-The workflow runs only when manually triggered. It builds and checks packages for both supported platforms. With `publish=true` on a matching version tag, it assembles the marketplace, advances `stable` and publishes the release archives. Source pushes, pull requests and tag creation do not trigger builds. See [distribution](docs/distribution.md).
+The workflow runs only when manually triggered. It builds and checks packages for both supported platforms. With `publish=true` on a matching version tag, it assembles the marketplace, advances `stable` and publishes the release archives. Source pushes, pull requests and tag creation do not trigger builds.
 
-Design governance, token bindings, and review fixtures are documented in the [TSX design record](docs/design.md). Design sources use the global `adg` toolkit (`>=0.17.7`). `npm run dev:design` serves fictional design-review data on port 5191 without starting the backend.
+Design sources live under `design/` and use the global `adg` toolkit (version per `adg.config.mjs`). `npm run dev:design` serves fictional design-review data on port 5191 without starting the backend.
 
-## Data and architecture
+## Estimates and caveats
 
-The host starts a small OS launcher, which locates and validates its bundled Node, then runs `main.mjs mcp` over stdio. The official MCP SDK owns server protocol handling; MCP Apps `App` owns panel transport, initialization, host context, sizing, teardown and resource reload. The browser preview uses `AppBridge`. The process serves the embedded React panel, indexes Codex JSONL logs and reads quota through a short-lived native `account/rateLimits/read` call. Two entry tools, `usage_overview` and `usage_task`, provide validated initial data in `_meta`. Six app-only data tools serve view-specific queries; see [data contracts](docs/data-tools.md). The backend starts no HTTP listener and runs independently of other plugins.
-
-`CODEX_HOME` selects the native history/login location. `CHATGPT_USAGE_STATE_DIR` selects the plugin's disposable cache; the default is `~/.local/state/chatgpt-usage-plugin` on macOS and `%LOCALAPPDATA%/chatgpt-usage-plugin` on Windows. Preview and development installations use their own directories under `dist`. Original logs, login files and tasks are not changed. Quota follows the installed host's bundled Codex CLI, falling back to `codex` on PATH.
-
-Each MCP process has one index worker for scanning and writing, and a separate read-only SQLite connection on the main thread for queries. Processes sharing the same state directory and resolved `CODEX_HOME` share `index/<first 16 hex characters of SHA-256 of the real CODEX_HOME path>.sqlite`. The disposable, versioned index uses WAL and a bounded busy timeout. A renewable scan lease prevents duplicate cold scans; parsing happens outside short write transactions. Queries aggregate normalized rows in a consistent read transaction. The worker merges duplicate sources. A bounded 32-result LRU uses the committed generation and price version.
-
-Requests trigger incremental refreshes, coalesced within a process with a two-second minimum interval. An initial index returns `indexing` immediately. Unchanged logs require only metadata checks; changed logs resume from persisted offsets and parser state. Identity, length and head/tail fingerprints detect rewrites and rebuild that source's rows. Files modified within 32 days are fully indexed; older files have directory metadata until selected for task details. Session titles are read incrementally from `session_index.jsonl`; native state databases are reread only when their database or WAL timestamp changes. Narrative and tool input/output offsets avoid rereading entire logs for details. Prompt offsets retain SHA-256 validation, oversized compactions are streamed, and incomplete lines wait for the next refresh.
-
-Quota results share the index with a five-minute TTL and an independent lease. Manual refresh bypasses the TTL but cannot launch another native reader within 30 seconds. Window estimates are computed on the server from local usage within the quota period, subject to freshness, coverage and pool checks; per-record quota history is no longer sent to the panel. Task panels do not request quota. Visible tasks poll every three seconds while running, otherwise thirty seconds; only expanded running turns refresh details. Quota failures retry with exponential backoff capped at thirty seconds. Pricing tables rebuild only when their cached price files change.
-
-Schema upgrades rebuild the disposable index. Hidden panels stop polling; host teardown unmounts the panel and clears its timers and subscriptions. Bundled panels and preview dependencies omit SDK `console.debug` calls so browser console history does not retain successive tool payloads; warnings and errors remain available. The standalone HTML embeds gzip-compressed JavaScript and starts it with native DecompressionStream, without remote scripts. Stopping the plugin terminates its index worker and quota reader, not external tasks.
-
-Model prices use bundled snapshots and public feed refreshes. No task records or credentials are sent to price feeds. Cost figures are estimates; cached input and reasoning output are subsets, and missing fields remain unknown. Account quota and local history have different coverage and cannot establish exact per-task billing. HTTP_PROXY, HTTPS_PROXY and NO_PROXY apply to public pricing requests through Node’s environment proxy support.
+Model prices use bundled snapshots and public feed refreshes (no task records or credentials are sent). Cost figures and context-category breakdowns are estimates: cached input and reasoning output are subsets, and missing fields remain unknown. Account quota and local history have different coverage and cannot establish exact per-task billing. Original logs, login files and tasks remain read-only; stopping the plugin terminates only its own background workers.
 
 ## License
 

@@ -5,7 +5,6 @@ export type OverviewCall = {
   requests: number;
 };
 
-// Fixed-size call-density buckets, never per-call detail on the wire.
 export function traceOverview(
   origin: number | null,
   end: number,

@@ -86,7 +86,6 @@ export class DataViews {
       day.setDate(day.getDate() + 1);
       intervals.push([start, day.getTime()]);
     }
-    // Daily boundaries are calendar dates in the host timezone, including DST.
     const hour =
       "at-(CAST(strftime('%M',at/1000,'unixepoch','localtime') AS INTEGER)*60+CAST(strftime('%S',at/1000,'unixepoch','localtime') AS INTEGER))*1000-at%1000";
     const rows =
@@ -655,7 +654,7 @@ function readRecord(path: string, offset: number, length: number): Json {
 }
 
 function excerpt(value: string, limit: number) {
-  // Copy the bounded UTF-16 string so cached slices do not retain large bodies.
+  // Why: Round-trip via Buffer to break V8 SlicedString references so cached excerpts do not retain large parent strings.
   return value.length <= limit
     ? value
     : Buffer.from(value.slice(0, limit), "utf16le").toString("utf16le");

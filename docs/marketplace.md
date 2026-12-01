@@ -1,6 +1,6 @@
 # ChatGPT Usage marketplace
 
-Installable Usage overview and Task usage panels for ChatGPT Desktop, with a bundled TypeScript backend and host Node launchers. See the [runtime support matrix](https://github.com/whzxc/chatgpt-usage-plugin/blob/main/docs/runtime.md) before installation.
+Installable Usage overview and Task usage panels for ChatGPT Desktop, with a bundled TypeScript backend and host Node launchers. See [runtime support](https://github.com/whzxc/chatgpt-usage-plugin#runtime-support) before installation.
 
 ```sh
 codex plugin marketplace add whzxc/chatgpt-usage-plugin --ref stable

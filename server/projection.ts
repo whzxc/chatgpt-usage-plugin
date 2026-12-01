@@ -142,8 +142,7 @@ const tool = (id: string): Tool => ({
   completedAt: null,
   status: null,
 });
-// Desktop attachments prepend file metadata to the actual user request.
-// Extract before summaries are truncated so long attachment lists cannot hide it.
+// Why: ChatGPT/Codex Desktop prepends attachment lists and wrapper tags before the user prompt; extract before truncation.
 function userPrompt(value: string): string | null {
   let body = value.trim();
   if (body.startsWith("# Files mentioned by the user:")) {

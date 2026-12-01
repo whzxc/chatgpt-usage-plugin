@@ -1,5 +1,5 @@
+// Pricing adapted from OpenUsage (MIT License); see shared/pricing/LICENSE.OpenUsage.
 import { statSync } from "node:fs";
-// Pricing adapted from OpenUsage (MIT); see shared/pricing/LICENSE.OpenUsage.
 import path from "node:path";
 import modelsDev from "../shared/pricing/models_dev_snapshot.json";
 import litellm from "../shared/pricing/litellm_snapshot.json";

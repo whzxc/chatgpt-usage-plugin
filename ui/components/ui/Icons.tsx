@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-// Lucide paths shared across views.
 export function Icon({
   children,
   size = 16,

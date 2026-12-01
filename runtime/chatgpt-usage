@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 base=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-# No PATH fallback: end users do not need a separately installed Node.
+# Why: ChatGPT/Codex Desktop ships its own Node; avoid PATH fallback so end users never depend on a system Node.
 node=${CHATGPT_USAGE_NODE:-}
 if [ -z "$node" ]; then
   for app in /Applications/ChatGPT.app "$HOME/Applications/ChatGPT.app" /Applications/Codex.app "$HOME/Applications/Codex.app"; do
@@ -10,7 +10,7 @@ if [ -z "$node" ]; then
   done
 fi
 if [ -z "$node" ] || [ ! -x "$node" ]; then
-  echo 'Usage: supported ChatGPT/Codex host Node is unavailable. See docs/runtime.md.' >&2
+  echo 'Usage: supported ChatGPT/Codex host Node is unavailable. See README.md.' >&2
   exit 1
 fi
 "$node" --disable-warning=ExperimentalWarning "$base/check-runtime.cjs" || exit 1

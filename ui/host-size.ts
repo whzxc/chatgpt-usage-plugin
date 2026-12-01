@@ -1,4 +1,3 @@
-// MCP Apps sizing: consume host constraints and report the rendered panel size.
 type Dimensions = {
   width?: number;
   height?: number;
@@ -39,7 +38,7 @@ export function observeHostSize(
   const report = () => {
     frame = 0;
     const rect = document.body.getBoundingClientRect();
-    // A host constraint can grow beyond the iframe's previous viewport.
+    // Why: Prefer MCP host containerDimensions over rect.width so the iframe can grow when the host widens.
     const width =
       pixels(dimensions.width) ?? pixels(dimensions.maxWidth) ?? rect.width;
     const height =

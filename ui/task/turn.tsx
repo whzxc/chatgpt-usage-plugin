@@ -39,7 +39,6 @@ export function TurnRow({
     setBusy(true);
     try {
       let result = reset ? undefined : data;
-      // Include the narration after the last visible request, stopping at the next.
       while (
         !result ||
         (result.nextOffset !== null &&

@@ -4,7 +4,6 @@ import {
   quotaWindows,
   quotaAccount,
 } from "../../design/fixtures/quota";
-// Fictional design-review records are projected into the production tool schema.
 import {
   baseTurn,
   copy,
@@ -38,7 +37,6 @@ import type {
   ContextPart,
 } from "../../ui/shared/types";
 export const reviewClock = Date.parse("2026-11-06T06:32:00Z");
-// A longer fictional turn makes viewport-following and reduced motion reviewable.
 export const scrollTurn: SceneTurn = {
   ...baseTurn,
   id: "fictional-scroll-turn",
@@ -466,8 +464,6 @@ export function toolData(form = "ready"): ToolData {
   };
 }
 
-// The isolated details specimen supplies full representative note summaries;
-// request labels still come from the indexed, short reasoning heading.
 export function requestDetailsSpan() {
   const span = traceSpans(turnData().timeline, false)[1];
   return {
