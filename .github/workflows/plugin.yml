@@ -25,18 +25,18 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - name: Check out ADG 0.17.17
+      - name: Check out ADG 0.17.18
         uses: actions/checkout@v6
         with:
           repository: whzxc/agent-design-gallery
-          ref: f889d58520eb2727b09d8bd6f89ccaf227554ec1
+          ref: b58e14640185d82f6ca671cfac41878acb597308
           path: output/adg-toolkit
           persist-credentials: false
       - run: npm ci --prefix output/adg-toolkit
       - run: node output/adg-toolkit/node_modules/playwright/cli.js install chromium
       - name: Check design and generate declarations
         run: node output/adg-toolkit/src/cli.mjs check --json
-      - run: npm run check
+      - run: npm run check:types-and-ui
       - run: npm run plugin:build
       - uses: actions/upload-artifact@v4
         with:

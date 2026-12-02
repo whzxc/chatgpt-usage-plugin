@@ -8,7 +8,8 @@
     "node": ">=24.19.0 <25"
   },
   "scripts": {
-    "check": "node tooling/check-source-directives.mjs && tsc --noEmit -p ui/tsconfig.json && tsc --noEmit -p server/tsconfig.json && tsc --noEmit -p tooling/design-review/tsconfig.json && tsc --noEmit -p design/tsconfig.json && npm run check:ui",
+    "check": "adg check --source-only && npm run check:types-and-ui",
+    "check:types-and-ui": "tsc --noEmit -p ui/tsconfig.json && tsc --noEmit -p server/tsconfig.json && tsc --noEmit -p tooling/design-review/tsconfig.json && tsc --noEmit -p design/tsconfig.json && npm run check:ui",
     "check:ui": "node tooling/check-ui-styles.mjs && node tooling/check-ui-consumers.mjs && node tooling/check-ui-tokens.mjs",
     "check:design": "adg check --read-only --json && tsc --noEmit -p design/tsconfig.json",
     "build:ui": "node tooling/build-plugin.mjs",

@@ -2,13 +2,22 @@ import fixtures from "./tooling/design-review/fixtures.json" with { type: "json"
 import { startDesignDev } from "./tooling/design-dev.mjs";
 import { waterfallPilot } from "./design/fixtures/waterfall-pilot.ts";
 export default {
-  requires: ">=0.17.17",
+  requires: ">=0.17.18",
   design: "design",
   output: "output/design",
   check: {
     strictLayers: true,
     lifecycle: true,
     strictMotion: true,
+    sourceHygiene: {
+      languages: ["javascript", "typescript"],
+      files: "filesystem",
+      include: [
+        "*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}",
+        "{design,runtime,server,tooling,ui}/**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}",
+      ],
+      exclude: ["design/.adg/**"],
+    },
   },
   compare: {
     port: 5191,
