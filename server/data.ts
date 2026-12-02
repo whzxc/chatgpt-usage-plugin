@@ -10,7 +10,7 @@ import { inferRequestStarts } from "./request-timing.js";
 
 const sum = (field: string) =>
   `CASE WHEN count(*)>0 AND min(reliable)=1 AND count(${field})=count(*) AND sum(${field})<=9007199254740991 THEN sum(${field}) END`;
-export const metricsSql = `${sum("input+output")} AS tokens,${sum("input")} AS input,${sum("cached")} AS cached,${sum("output")} AS output,CASE WHEN count(*)=0 THEN 0 ELSE sum(cost) END AS cost, count(*)-count(cost) AS unpriced,coalesce(sum(family='response'),0) AS requests`;
+const metricsSql = `${sum("input+output")} AS tokens,${sum("input")} AS input,${sum("cached")} AS cached,${sum("output")} AS output,CASE WHEN count(*)=0 THEN 0 ELSE sum(cost) END AS cost, count(*)-count(cost) AS unpriced,coalesce(sum(family='response'),0) AS requests`;
 const normalize = (r: Json): Json => {
   const { unpriced, ...rest } = r;
   return { ...rest, costIncomplete: unpriced > 0 };

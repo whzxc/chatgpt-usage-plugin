@@ -11,7 +11,7 @@ function json(value: unknown): unknown {
 }
 
 // Why: Codex code-mode wraps nested tool calls in JS exec strings; parse AST statically without evaluating untrusted logs.
-export function toolCalls(name: string, value: unknown): Call[] {
+function toolCalls(name: string, value: unknown): Call[] {
   const args = json(value);
   if (name !== "exec" || typeof args !== "string") return [{ name, args }];
   const calls: Call[] = [];

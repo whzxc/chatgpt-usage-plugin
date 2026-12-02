@@ -40,14 +40,6 @@ export function interpolateRange(
   };
 }
 
-export function rangeTicks(range: TimeRange): number[] {
-  const first = Math.ceil(range.start / 1000) * 1000;
-  const step = Math.max(1000, Math.ceil((range.end - first) / 4 / 1000) * 1000);
-  const ticks: number[] = [];
-  for (let at = first; at <= range.end; at += step) ticks.push(at);
-  return ticks;
-}
-
 export function axisTime(ms: number): string {
   const seconds = Math.floor(ms / 1000);
   if (seconds < 60) return `${seconds}s`;

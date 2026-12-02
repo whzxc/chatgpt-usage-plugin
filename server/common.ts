@@ -130,9 +130,5 @@ export function stableJson(value: any): string {
     .map((k) => `${JSON.stringify(k)}:${stableJson(value[k])}`)
     .join(",")}}`;
 }
-export const localDay = (at: number) => {
-  const d = new Date(at);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
 export const rangeStart = (days: number, end = Date.now()) =>
   days === 1 ? new Date(end).setHours(0, 0, 0, 0) : end - days * 86400000;

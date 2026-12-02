@@ -33,7 +33,7 @@ const families = [
   "compactions",
 ] as const;
 const schema = 7;
-export function indexPath() {
+function indexPath() {
   let home = path.resolve(codexHome());
   try {
     home = realpathSync(home);

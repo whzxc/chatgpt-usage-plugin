@@ -34,7 +34,7 @@ import {
   type PromptSource,
 } from "./projection.js";
 const CACHE_SCHEMA = 2;
-export const MAX_LINE = 8 * 1024 * 1024;
+const MAX_LINE = 8 * 1024 * 1024;
 export type FileState = {
   schema: number;
   offset: number;

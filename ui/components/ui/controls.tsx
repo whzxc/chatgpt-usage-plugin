@@ -98,7 +98,7 @@ export function Header({
     </header>
   );
 }
-export type Metric = { label: string; value: string; detail?: string };
+type Metric = { label: string; value: string; detail?: string };
 export function MetricGrid({
   items,
   columns = 3,

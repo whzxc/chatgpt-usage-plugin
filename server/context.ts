@@ -1,6 +1,6 @@
 import type { Json } from "./common.js";
 
-export const contextKinds = [
+const contextKinds = [
   "toolResults",
   "reasoning",
   "toolCalls",

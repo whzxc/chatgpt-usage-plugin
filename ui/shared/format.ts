@@ -37,18 +37,6 @@ export function duration(n: number | null) {
   if (minutes < 60) return `${minutes}m ${seconds % 60}s`;
   return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 }
-export function ttft(n: number | null) {
-  return n == null ? "—" : `${(n / 1000).toFixed(1)}s`;
-}
-export function clock(n: number | null) {
-  if (!n) return "—";
-  return new Date(n).toLocaleTimeString("zh-CN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  });
-}
 export function bytes(n: number | null) {
   if (n == null) return "—";
   if (n < 1024) return `${n} B`;

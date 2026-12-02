@@ -143,7 +143,7 @@ function stripVarCalls(value) {
   return out;
 }
 
-export function isPaintAllowed(prop, value) {
+function isPaintAllowed(prop, value) {
   if (!PAINT_PROPS.has(prop)) return true;
   const trimmed = value.trim();
   if (/^-?(?:0|0px)$/.test(trimmed)) return true;

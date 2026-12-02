@@ -13,7 +13,7 @@ export const compaction = {
   after: contextCalls.find((c) => c.turn === 4)!.input!,
 };
 export const currentInput = contextCalls.at(-1)!.input!;
-export const contextWeights = [
+const contextWeights = [
   { label: "工具结果", weight: 40, tone: "bg-model-primary" },
   { label: "推理", weight: 18, tone: "bg-model-secondary" },
   { label: "工具调用", weight: 12, tone: "bg-tool" },

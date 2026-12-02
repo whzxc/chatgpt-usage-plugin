@@ -9,13 +9,13 @@ import {
   jsonBytes,
   type Json,
 } from "./common.js";
-export type Tokens = {
+type Tokens = {
   input: number | null;
   cached: number | null;
   output: number | null;
   reasoning: number | null;
 };
-export type Tool = {
+type Tool = {
   id: string;
   turnId: string | null;
   name: string | null;
@@ -43,7 +43,7 @@ export type PromptSource = {
   bytes: number;
   sha256: string;
 };
-export type Turn = {
+type Turn = {
   id: string;
   prompt: PromptSource | null;
   promptImages: number;
@@ -82,7 +82,7 @@ export type Projection = {
   issues: Set<string>;
   lastEventAt: number | null;
 };
-export const tokens = (v: Json = {}): Tokens => ({
+const tokens = (v: Json = {}): Tokens => ({
   input: uint(v.input_tokens),
   cached: uint(v.cached_input_tokens),
   output: uint(v.output_tokens),
@@ -90,7 +90,7 @@ export const tokens = (v: Json = {}): Tokens => ({
 });
 export const tokenTotal = (t: Tokens) =>
   t.input !== null && t.output !== null ? uint(t.input + t.output) : null;
-export const validTokens = (t: Tokens) =>
+const validTokens = (t: Tokens) =>
   !(t.input !== null && t.cached !== null && t.cached > t.input) &&
   !(t.output !== null && t.reasoning !== null && t.reasoning > t.output);
 export const projection = (): Projection => ({

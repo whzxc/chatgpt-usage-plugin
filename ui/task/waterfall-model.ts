@@ -1,7 +1,7 @@
 import type { TimelineRow } from "../shared/types";
 
 type RequestRow = Extract<TimelineRow, { kind: "request" }>;
-export type TraceTool = RequestRow["tools"][number];
+type TraceTool = RequestRow["tools"][number];
 export type TraceSpan = {
   id: string;
   label: string;
@@ -149,7 +149,7 @@ export function traceWindow(
   };
 }
 
-export function toolCategory(name: string | null): string {
+function toolCategory(name: string | null): string {
   if (/exec|terminal|shell|stdin|command/i.test(name ?? "")) return "terminal";
   if (/patch|edit|write.*file/i.test(name ?? "")) return "edit";
   if (/search|find|grep|glob|web|fetch|browse|http/i.test(name ?? ""))
@@ -158,7 +158,7 @@ export function toolCategory(name: string | null): string {
   return "file";
 }
 
-export function toolLabel(tool: Pick<TraceTool, "name" | "preview">): string {
+function toolLabel(tool: Pick<TraceTool, "name" | "preview">): string {
   let text = tool.preview?.trim() ?? "";
   if (tool.name && text.startsWith(tool.name + " "))
     text = text.slice(tool.name.length).trim();
@@ -198,21 +198,7 @@ export function toolLabel(tool: Pick<TraceTool, "name" | "preview">): string {
   return text.replace(/\s+/g, " ").slice(0, 180) || tool.name || "工具调用";
 }
 
-export function toolSummary(span: TraceSpan): string {
-  const counts = new Map<string, number>();
-  for (const child of span.children) {
-    const name = child.tool?.name || "工具";
-    counts.set(name, (counts.get(name) ?? 0) + 1);
-  }
-  return [...counts]
-    .map(([name, count]) => (count > 1 ? `${name} ×${count}` : name))
-    .join(" · ");
-}
-
-export function defaultExpanded(
-  span: TraceSpan,
-  slowest: string | null,
-): boolean {
+function defaultExpanded(span: TraceSpan, slowest: string | null): boolean {
   if (
     span.running ||
     span.failed ||

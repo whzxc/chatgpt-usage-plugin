@@ -1,4 +1,3 @@
-// Settled positions in the 480px review scroller after the real minimap click.
 export const waterfallPilot = {
   completed: {
     scroll: 190,

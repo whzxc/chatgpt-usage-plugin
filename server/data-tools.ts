@@ -24,7 +24,7 @@ const performance = {
   ttftP99Ms: nullable,
   ttftTurns: n,
 };
-export const range = z.enum(["today", "7d", "30d"]);
+const range = z.enum(["today", "7d", "30d"]);
 const id = z.string().min(1).max(128);
 const turn = z
   .object({

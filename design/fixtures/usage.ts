@@ -1,5 +1,5 @@
 import { compact, money, percent, duration, number } from "../support/format";
-export type Model = "gpt-6" | "gpt-6-mini" | "unpriced-model";
+type Model = "gpt-6" | "gpt-6-mini" | "unpriced-model";
 export type Call = {
   id: string;
   kind: "model" | "tool";
@@ -57,8 +57,7 @@ export const copy = {
   noTask: "这个任务还没有用量记录",
   noResults: "没有匹配的任务",
 };
-// Fictional USD prices per million tokens, never fetched from a service.
-export const prices: Record<
+const prices: Record<
   Model,
   { input: number; cached: number; output: number } | null
 > = {
@@ -209,7 +208,7 @@ export function variant(kind: string): Turn {
 }
 export const models = (calls: Call[]) =>
   calls.filter((c) => c.kind === "model");
-export const tools = (calls: Call[]) => calls.filter((c) => c.kind === "tool");
+const tools = (calls: Call[]) => calls.filter((c) => c.kind === "tool");
 export const elapsed = (call: Call, now = baseTurn.now) =>
   call.start === null ? null : (call.end ?? now) - call.start;
 export function cost(call: Call): number | null {
@@ -225,7 +224,7 @@ export function cost(call: Call): number | null {
         call.output * p.output) /
         1e6;
 }
-export const sumKnown = (items: (number | null)[]) =>
+const sumKnown = (items: (number | null)[]) =>
   items.some((x) => x === null)
     ? null
     : items.reduce<number>((s, x) => s + x!, 0);
@@ -277,7 +276,7 @@ export function turnMeta(turn: Turn) {
     `上下文 ${compact(rs[0]?.input ?? null)} → ${compact(rs.at(-1)?.input ?? null)} / ${compact(turn.limit)}`,
   ];
 }
-export const taskTitles = [copy.task, "修复天气卡片排版", "校对每周观测简报"];
+const taskTitles = [copy.task, "修复天气卡片排版", "校对每周观测简报"];
 export const days = [
   "10/31",
   "11/01",
@@ -325,7 +324,7 @@ export const history = days.flatMap((day, d) =>
 );
 export const primaryHistory = history.filter((h) => h.task === 0);
 export const primaryTurns = primaryHistory.map((h) => h.turn);
-export const historyCalls = history.flatMap((h) => h.turn.calls);
+const historyCalls = history.flatMap((h) => h.turn.calls);
 const quantile = (ns: number[], p: number) =>
   [...ns].sort((a, b) => a - b)[Math.max(0, Math.ceil(p * ns.length) - 1)] ??
   null;
