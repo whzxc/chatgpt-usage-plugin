@@ -25,11 +25,11 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - name: Check out ADG 0.17.7
+      - name: Check out ADG 0.17.17
         uses: actions/checkout@v6
         with:
           repository: whzxc/agent-design-gallery
-          ref: 1664fceb0294eedb7965a14359bb5d775b86ae4d
+          ref: f889d58520eb2727b09d8bd6f89ccaf227554ec1
           path: output/adg-toolkit
           persist-credentials: false
       - run: npm ci --prefix output/adg-toolkit
