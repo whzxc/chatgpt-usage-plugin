@@ -47,33 +47,19 @@ Installed packages bundle JavaScript and OS launchers and require a host-managed
 
 ## Development
 
-Use Node 24.19+ (24.x) and npm on Apple Silicon macOS or Windows x64. Rust is not used.
+Use Node 24.19+ (`24.x`) and npm on Apple Silicon macOS or Windows x64:
 
 ```sh
 npm ci
-adg check --json  # Validate design and generate TypeScript declarations
-npm run check:types-and-ui
-npm run build
-npm run dev
+adg check --json
+npm run check && npm run check:format && npm run build
+npm run dev           # loopback browser preview using real MCP backend
+npm run plugin:dev    # isolated usage@chatgpt-usage-dev host install
+npm run plugin:build  # bundle, package, and validate static artifact
+npm run plugin:check  # accept built MCP launcher and read-only overview
 ```
 
-The browser preview is at `http://127.0.0.1:5188/plugin.html?scope=global`. It uses the real TypeScript backend through the same MCP tools as the host. React/CSS edits hot-reload; Server edits require restarting the command. The preview binds only to loopback and requires its same-origin request header. Browser rendering is not installed-host acceptance.
-
-`npm run plugin:dev` creates and installs an isolated `usage@chatgpt-usage-dev` development marketplace through the host CLI. Saving UI source rebuilds the embedded resource; open development panels reload through MCP. Disable the development variant before validating a release variant. No host restart is automated.
-
-```sh
-npm run plugin:build           # bundle, package and validate the artifact
-npm run plugin:check           # accept the built MCP launcher and read-only overview
-npm run plugin:build -- --debug
-npm run check:design
-npm run check:format
-```
-
-Run `npm run check` and use `npm run plugin:check` for MCP acceptance under the [Home verification rules](https://github.com/whzxc/home/blob/main/agents/global.md#verification).
-
-The workflow runs only when manually triggered. It builds and checks packages for both supported platforms. With `publish=true` on a matching version tag, it assembles the marketplace, advances `stable` and publishes the release archives. Source pushes, pull requests and tag creation do not trigger builds.
-
-Design sources live under `design/` and use the global `adg` toolkit (version per `adg.config.mjs`). `npm run dev:design` serves fictional design-review data on port 5191 without starting the backend.
+Run `npm run check` and `npm run plugin:check` under the [Home verification rules](https://github.com/whzxc/home/blob/main/agents/global.md#verification) (browser preview is not installed-host acceptance). The GitHub Actions workflow is manual-only; `publish=true` on a matching version tag advances `stable` and publishes release archives. Design sources live under `design/` using the global `adg` CLI (`npm run check:design`, `npm run dev:design`).
 
 ## Estimates and caveats
 
