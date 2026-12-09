@@ -223,7 +223,7 @@ export class DataViews {
           "SELECT turnId,at,requestSequence,beforeTokens,afterTokens FROM compactions WHERE threadId=? ORDER BY at,id",
           t.threadId,
         ),
-        turns: turns.map(({ startRequest, ...r }) => r),
+        turns: turns.map(({ startRequest: _startRequest, ...r }) => r),
       },
       index: this.status(),
       reason: null,
@@ -346,7 +346,7 @@ export class DataViews {
       startedAt: starts[i],
       tools: requestTools
         .filter((t) => t.requestSequence === r.sequence)
-        .map(({ requestSequence, ...t }) => t),
+        .map(({ requestSequence: _requestSequence, ...t }) => t),
     }));
     for (const { requestSequence, ...tool } of requestTools)
       if (requestSequence === null) timeline.push({ kind: "tool", ...tool });

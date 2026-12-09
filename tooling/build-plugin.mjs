@@ -1,4 +1,4 @@
-import { build } from "vite";
+import { build } from "vite-plus";
 import react from "@vitejs/plugin-react";
 import { readFile, mkdir, writeFile, rename } from "node:fs/promises";
 import { fileURLToPath } from "node:url";

@@ -82,8 +82,10 @@ export function toolPreview(name: string, value: unknown): string {
       const p = args as Record<string, unknown> | null;
       if (name === "exec_command" && typeof p?.cmd === "string")
         return p.cmd.trim().split(/\r?\n/, 1)[0];
-      if (name === "write_stdin")
-        return `write_stdin session ${p?.session_id ?? "—"}`;
+      if (name === "write_stdin") {
+        const sessionId = p?.session_id;
+        return `write_stdin session ${typeof sessionId === "string" || typeof sessionId === "number" ? sessionId : "—"}`;
+      }
       const parameter = primary(args);
       return name + (parameter ? " " + parameter : "");
     })
@@ -132,7 +134,19 @@ export function toolOutput(value: unknown) {
       if (Array.isArray(p.content)) return unpack(p.content);
       return JSON.stringify(parsed, null, 2);
     }
-    if (typeof parsed !== "string") return parsed == null ? "" : String(parsed);
+    switch (typeof parsed) {
+      case "number":
+      case "boolean":
+      case "bigint":
+      case "symbol":
+        return String(parsed);
+      case "function":
+        return parsed.toString();
+      case "string":
+        break;
+      default:
+        return "";
+    }
     const header =
       /^Script (?:completed|running[^\n]*)\nWall time ([\d.]+) seconds\nOutput:\s*$/.exec(
         parsed,

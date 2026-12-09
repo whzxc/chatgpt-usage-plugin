@@ -8,7 +8,7 @@
     "node": ">=24.19.0 <25"
   },
   "scripts": {
-    "check": "adg check --source-only && npm run check:types-and-ui && node tooling/check-repo.mjs",
+    "check": "adg check --source-only && npm run check:vp && npm run check:types-and-ui && node tooling/check-repo.mjs",
     "check:types-and-ui": "tsc --noEmit -p ui/tsconfig.json && tsc --noEmit -p server/tsconfig.json && tsc --noEmit -p tooling/design-review/tsconfig.json && tsc --noEmit -p design/tsconfig.json && npm run check:ui",
     "check:ui": "node tooling/check-ui-styles.mjs && node tooling/check-ui-consumers.mjs && node tooling/check-ui-tokens.mjs",
     "check:design": "adg check --read-only --json && tsc --noEmit -p design/tsconfig.json",
@@ -18,7 +18,10 @@
     "plugin:dev": "node tooling/plugin-dev.mjs",
     "plugin:build": "node tooling/package.mjs",
     "plugin:check": "node tooling/check-plugin.mjs",
-    "check:format": "prettier --check \"server/**/*.ts\" runtime/check-runtime.cjs \"ui/**/*.{ts,tsx,css}\" \"tooling/*.mjs\" \"tooling/design-review/*.{ts,tsx}\" adg.config.mjs",
+    "fmt": "vp fmt",
+    "check:format": "vp fmt --check",
+    "lint": "vp lint",
+    "check:vp": "vp check",
     "dev:design": "node tooling/design-dev.mjs"
   },
   "devDependencies": {
@@ -32,13 +35,16 @@
     "acorn": "8.19.0",
     "ajv": "8.20.0",
     "esbuild": "0.28.2",
-    "prettier": "3.9.9",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "stream-json": "3.7.0",
     "typescript": "6.0.3",
-    "vite": "8.3.0",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+    "vite-plus": "1.10.0",
     "zod": "4.6.5"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000"
   },
   "repository": {
     "type": "git",

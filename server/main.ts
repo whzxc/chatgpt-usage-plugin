@@ -30,6 +30,15 @@ const icons = [
 ];
 const service = new UsageService();
 const server = new McpServer({ name: "chatgpt-usage", version, icons });
+const entrypointPresentation = {
+  icons: [
+    {
+      src: `data:image/svg+xml;base64,${Buffer.from(__ENTRY_ICON_SVG__).toString("base64")}`,
+      mimeType: "image/svg+xml",
+      sizes: ["20x20"],
+    },
+  ],
+};
 for (const [name, title, entry] of [
   ["usage_overview", "Usage overview", "global"],
   ["usage_task", "Task usage", "thread"],
@@ -42,15 +51,7 @@ for (const [name, title, entry] of [
     name,
     {
       title,
-      ...{
-        icons: [
-          {
-            src: `data:image/svg+xml;base64,${Buffer.from(__ENTRY_ICON_SVG__).toString("base64")}`,
-            mimeType: "image/svg+xml",
-            sizes: ["20x20"],
-          },
-        ],
-      },
+      ...entrypointPresentation,
       description:
         "Read Codex usage from readable native logs. No model turn or account changes.",
       inputSchema: appInput,

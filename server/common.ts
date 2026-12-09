@@ -44,22 +44,18 @@ export const emptyMap = <T>(): Record<string, T> => Object.create(null);
 export function jsonBytes(value: unknown): number {
   if (typeof value === "string") {
     let size = Buffer.byteLength(value) + 2;
-    const escaped = /["\\\u0000-\u001f\ud800-\udfff]/g;
+    const escaped = /["\\\p{Cc}\ud800-\udfff]/gu;
     while (escaped.test(value)) {
       const index = escaped.lastIndex - 1,
         c = value.charCodeAt(index);
       if (c >= 0xd800) {
-        const next = value.charCodeAt(index + 1),
-          previous = value.charCodeAt(index - 1);
-        if (
-          c <= 0xdbff
-            ? next >= 0xdc00 && next <= 0xdfff
-            : previous >= 0xd800 && previous <= 0xdbff
-        )
-          continue;
         // Why: JSON.stringify escapes lone UTF-16 surrogates as 6 ASCII bytes, while Buffer.byteLength counts 3-byte U+FFFD.
         size += 3;
-      } else size += c < 32 && ![8, 9, 10, 12, 13].includes(c) ? 5 : 1;
+      } else if (c < 32) {
+        size += [8, 9, 10, 12, 13].includes(c) ? 1 : 5;
+      } else if (c === 34 || c === 92) {
+        size += 1;
+      }
     }
     return size;
   }

@@ -89,7 +89,7 @@ export function walkFiles(dir, extRe) {
     if (entry.isDirectory()) out.push(...walkFiles(full, extRe));
     else if (entry.isFile() && extRe.test(entry.name)) out.push(full);
   }
-  return out.sort();
+  return out.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
 function stripComments(css) {

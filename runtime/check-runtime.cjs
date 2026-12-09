@@ -7,8 +7,10 @@ if (major !== 24 || minor < 19) {
   process.exit(1);
 }
 try {
-  require("node:sqlite").DatabaseSync;
-  require("node:worker_threads").Worker;
+  if (typeof require("node:sqlite").DatabaseSync !== "function")
+    throw new Error("DatabaseSync unavailable");
+  if (typeof require("node:worker_threads").Worker !== "function")
+    throw new Error("Worker unavailable");
   if (typeof fetch !== "function") throw new Error("fetch unavailable");
 } catch (error) {
   console.error(`Usage host runtime is incomplete: ${error.message}`);

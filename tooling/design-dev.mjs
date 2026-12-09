@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { createServer } from "vite";
+import { createServer } from "vite-plus";
 const root = fileURLToPath(new URL("../", import.meta.url));
 export async function startDesignDev(port = 5191) {
   const server = await createServer({

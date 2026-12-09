@@ -126,7 +126,7 @@ for (const rel of allFiles) {
 
 const agentsPath = path.join(root, "AGENTS.md");
 if (existsSync(agentsPath)) {
-  const chars = [...readFileSync(agentsPath, "utf8")].length;
+  const chars = Array.from(readFileSync(agentsPath, "utf8")).length;
   if (chars > 1900) {
     failures.push(`AGENTS.md exceeds its 1,900 character budget (${chars}).`);
   }

@@ -143,9 +143,8 @@ export default function TaskPage({
                         toggle={() =>
                           setExpanded((s) => {
                             const n = new Set(s);
-                            n.has(turn.turnId)
-                              ? n.delete(turn.turnId)
-                              : n.add(turn.turnId);
+                            if (n.has(turn.turnId)) n.delete(turn.turnId);
+                            else n.add(turn.turnId);
                             return n;
                           })
                         }

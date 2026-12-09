@@ -42,7 +42,9 @@ function indexPath() {
 }
 const encode = (v: unknown) =>
   JSON.stringify(v, (_, value) =>
-    value instanceof Set ? [...value].sort() : value,
+    value instanceof Set
+      ? [...value].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+      : value,
   );
 export class IndexStore {
   db: DatabaseSync;

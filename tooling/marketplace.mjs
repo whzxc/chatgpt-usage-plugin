@@ -31,7 +31,7 @@ async function files(root, prefix = "") {
     else if (entry.isFile()) out.push(name);
     else throw new Error("Unexpected package entry: " + name);
   }
-  return out.sort();
+  return out.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 const [mode, source, output] = process.argv.slice(2);
 if (mode === "assemble") {
