@@ -66,13 +66,13 @@ jobs:
           merge-multiple: true
       - run: npm ci
       - name: Assemble marketplace
-        run: node tooling/marketplace.mjs assemble dist/artifacts dist/marketplace
+        run: node tooling/marketplace.ts assemble dist/artifacts dist/marketplace
       - name: Publish marketplace
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh auth setup-git
-          node tooling/marketplace.mjs publish dist/marketplace
+          node tooling/marketplace.ts publish dist/marketplace
       - name: Publish release archives
         env:
           GH_TOKEN: ${{ github.token }}

@@ -3,7 +3,7 @@ import path from "node:path";
 import { createServer } from "vite-plus";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { buildServer } from "./build.mjs";
+import { buildServer } from "./build.ts";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const binary = await buildServer();
 const client = new Client({ name: "usage-plugin-web", version: "1" });
@@ -17,7 +17,7 @@ const tools = new Set([
   "usage_turn",
   "usage_tool",
 ]);
-let server;
+let server: Awaited<ReturnType<typeof createServer>> | undefined;
 let stopping = false;
 async function stop() {
   if (stopping) return;

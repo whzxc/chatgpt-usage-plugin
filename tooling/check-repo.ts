@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkManifests } from "./plugin-manifests.mjs";
+import { checkManifests } from "./plugin-manifests.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const failures = [];
@@ -27,11 +27,11 @@ function trackedFiles(subpath = "") {
   ].filter((rel) => existsSync(path.join(root, rel)));
 }
 
-function stripFences(md) {
+function stripFences(md: string) {
   return md.replace(/^```[\s\S]*?^```[ \t]*$/gm, "");
 }
 
-function headingSlugs(md) {
+function headingSlugs(md: string) {
   const slugs = new Set();
   const counts = new Map();
   for (const line of stripFences(md).split(/\r?\n/)) {
@@ -93,7 +93,9 @@ if (topRelease !== pkg.version) {
 try {
   await checkManifests(path.join(root, "plugins/usage"), pkg.version);
 } catch (error) {
-  failures.push(`plugins/usage manifest check failed: ${error.message}`);
+  failures.push(
+    `plugins/usage manifest check failed: ${error instanceof Error ? error.message : String(error)}`,
+  );
 }
 
 const allFiles = trackedFiles();
@@ -106,7 +108,7 @@ for (const rel of allFiles) {
   if (
     /^(?:server|ui|runtime|tooling|plugins)\//.test(rel) &&
     /\.(?:[cm]?[jt]sx?|json)$/.test(rel) &&
-    rel !== "tooling/check-repo.mjs"
+    rel !== "tooling/check-repo.ts"
   ) {
     const text = readFileSync(path.join(root, rel), "utf8");
     if (/(?:\/Users\/[A-Za-z0-9._-]+\/|C:\\\\Users\\\\)/i.test(text)) {

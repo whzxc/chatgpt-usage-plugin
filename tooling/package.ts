@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { cp, mkdir, copyFile, readFile, writeFile, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { buildServer } from "./build.mjs";
+import { buildServer } from "./build.ts";
 const version = JSON.parse(await readFile("package.json", "utf8")).version;
 const platform =
   process.platform === "darwin" && process.arch === "arm64"
@@ -30,7 +30,7 @@ await cp("dist/server", path.join(root, "plugins/usage/bin"), {
 });
 execFileSync(
   process.execPath,
-  ["tooling/check-plugin.mjs", path.join(root, "plugins/usage"), "--static"],
+  ["tooling/check-plugin.ts", path.join(root, "plugins/usage"), "--static"],
   {
     stdio: "inherit",
   },
@@ -47,7 +47,7 @@ if (process.platform === "darwin")
   });
 else
   execFileSync(
-    path.join(process.env.SystemRoot, "System32/tar.exe"),
+    path.join(process.env.SystemRoot!, "System32/tar.exe"),
     ["-c", "--format", "zip", "-f", archive, "-C", root, "."],
     { stdio: "inherit" },
   );

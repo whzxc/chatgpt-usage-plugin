@@ -4,7 +4,7 @@ import { build } from "esbuild";
 import path from "node:path";
 const root = fileURLToPath(new URL("../", import.meta.url));
 export async function buildServer({ release = false } = {}) {
-  await import("./build-plugin.mjs");
+  await import("./build-plugin.ts");
   const version = JSON.parse(
     await readFile(path.join(root, "package.json"), "utf8"),
   ).version;

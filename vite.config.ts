@@ -9,7 +9,6 @@ const ignorePatterns = [
   "design/**",
   "plugins/**",
   "docs/**",
-  "adg.config.mjs",
   "**/*.{css,html,json,lock,md,svg}",
   ".github/workflows/plugin.yml",
 ];

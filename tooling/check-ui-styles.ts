@@ -1,17 +1,13 @@
-import { readFileSync } from "node:fs";
+import allowlist from "./ui-style-allowlist.json" with { type: "json" };
 import path from "node:path";
-import { scanCssPaint, scanTsxStylePaint, walkFiles } from "./ui-paint.mjs";
+import { scanCssPaint, scanTsxStylePaint, walkFiles } from "./ui-paint.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const uiDir = path.join(root, "ui");
-const allowlist = JSON.parse(
-  readFileSync(
-    path.join(import.meta.dirname, "ui-style-allowlist.json"),
-    "utf8",
-  ),
-);
+const entries: { file: string; property: string; value: string }[] =
+  allowlist.entries;
 const allowed = new Set(
-  (allowlist.entries ?? []).map((e) => `${e.file}:${e.property}:${e.value}`),
+  entries.map((e) => `${e.file}:${e.property}:${e.value}`),
 );
 
 const findings = [];

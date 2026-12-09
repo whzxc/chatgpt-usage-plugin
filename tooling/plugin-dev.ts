@@ -1,9 +1,9 @@
-import { spawn, execFileSync } from "node:child_process";
+import { spawn, execFileSync, type ChildProcess } from "node:child_process";
 import { mkdir, writeFile, access, cp, readFile } from "node:fs/promises";
-import { watch } from "node:fs";
+import { watch, type FSWatcher } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildServer } from "./build.mjs";
+import { buildServer } from "./build.ts";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const state = path.join(root, "dist/dev-state");
 const marketplace = path.join(root, "dist/dev-marketplace");
@@ -58,13 +58,13 @@ await writeFile(
     2,
   ) + "\n",
 );
-let builder;
-let watcher;
-let debounce;
+let builder: ChildProcess | undefined;
+let watcher: FSWatcher | undefined;
+let debounce: ReturnType<typeof setTimeout> | undefined;
 let dirty = false;
 let stopping = false;
-let finish;
-const stopped = new Promise((resolve) => {
+let finish: (() => void) | undefined;
+const stopped = new Promise<void>((resolve) => {
   finish = resolve;
 });
 async function stop() {
@@ -73,7 +73,7 @@ async function stop() {
   clearTimeout(debounce);
   watcher?.close();
   builder?.kill();
-  finish();
+  finish?.();
 }
 function rebuild() {
   if (stopping) return;
@@ -84,7 +84,7 @@ function rebuild() {
   dirty = false;
   builder = spawn(
     process.execPath,
-    [path.join(root, "tooling/build-plugin.mjs")],
+    [path.join(root, "tooling/build-plugin.ts")],
     { cwd: root, stdio: "inherit" },
   );
   builder.on("error", (error) => console.error(error.message));

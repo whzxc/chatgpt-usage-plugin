@@ -1,5 +1,5 @@
+import type { Page } from "playwright-core";
 import fixtures from "./tooling/design-review/fixtures.json" with { type: "json" };
-import { startDesignDev } from "./tooling/design-dev.mjs";
 import { waterfallPilot } from "./design/fixtures/waterfall-pilot.ts";
 export default {
   requires: ">=0.17.18",
@@ -22,8 +22,13 @@ export default {
   compare: {
     port: 5191,
     viewport: "720x2400",
-    start: ({ port }) => startDesignDev(port),
-    fixture(name) {
+    async start({ port }: { port: number }) {
+      const { startDesignDev } = (await import(
+        new URL("./tooling/design-dev.ts", import.meta.url).href
+      )) as typeof import("./tooling/design-dev.ts");
+      return startDesignDev(port);
+    },
+    fixture(name: string) {
       if (!fixtures.includes(name))
         throw new Error(`Unknown design fixture: ${name}`);
       return {
@@ -34,7 +39,7 @@ export default {
         clock: "2026-11-06T06:32:00Z",
       };
     },
-    async ready(page, name) {
+    async ready(page: Page, name: string) {
       await page.waitForFunction(
         (name) =>
           document.documentElement.dataset.fixtureError ||
@@ -129,12 +134,15 @@ export default {
       if (["cup-waterfall-waterfall-unknown"].includes(name)) {
         const row = page.locator('[data-wf-id="request:r2"]');
         await row.press("ArrowRight");
-        await row.evaluate((element) => element.blur());
+        await row.evaluate((element) => (element as HTMLElement).blur());
       }
       const pilot =
         /^cup-waterfall-waterfall-(completed|running)(-jumped)?$/.exec(name);
       if (pilot) {
-        const scene = waterfallPilot[pilot[1]];
+        const scene =
+          pilot[1] === "completed"
+            ? waterfallPilot.completed
+            : waterfallPilot.running;
         const scroller = page.locator("[data-design-module] > .stack");
         await scroller.evaluate((node, scroll) => {
           node.scrollTop = scroll === "end" ? node.scrollHeight : scroll;
@@ -146,12 +154,12 @@ export default {
           const visible = await row.evaluate((element) => {
             const { top, bottom } = element.getBoundingClientRect();
             const header = element
-              .closest(".waterfall")
-              .querySelector(".wf-sticky");
+              .closest(".waterfall")!
+              .querySelector(".wf-sticky")!;
             return (
               top >= header.getBoundingClientRect().bottom - 0.5 &&
               bottom <=
-                header.closest(".stack").getBoundingClientRect().bottom + 0.5
+                header.closest(".stack")!.getBoundingClientRect().bottom + 0.5
             );
           });
           if (!visible)
@@ -160,7 +168,7 @@ export default {
         const { range } = pilot[2] ? scene.jumped : scene.initial;
         await page.waitForFunction(
           ([start, end]) => {
-            const waterfall = document.querySelector(".waterfall");
+            const waterfall = document.querySelector<HTMLElement>(".waterfall");
             const actualStart = Number(
               waterfall?.style.getPropertyValue("--wf-start"),
             );
@@ -177,7 +185,7 @@ export default {
       }
       if (["cup-turn-summary-summary-error"].includes(name))
         await page.locator(".status-error").waitFor();
-      const focus = {
+      const focusSelectors: Record<string, string> = {
         "cup-button-actions": '[aria-label="刷新"]',
         "cup-task-list-search-field": ".search:nth-child(2) input",
         "cup-single-choice-selection": '[role="radio"][aria-checked="true"]',
@@ -186,7 +194,8 @@ export default {
         "cup-turn-summary-header-states": ".turn-head",
         "cup-waterfall-row-branches": '[data-wf-id="tool:t2"]',
         "cup-turn-request-detail": '[data-wf-id="request:r2"]',
-      }[name];
+      };
+      const focus = focusSelectors[name];
       if (focus) {
         await page.keyboard.press("Tab");
         await page.locator(focus).first().focus();
@@ -197,7 +206,7 @@ export default {
       }
       if (name.startsWith("cup-tool-dialog-dialog-")) {
         await page.evaluate(() => {
-          const dialog = document.querySelector("dialog");
+          const dialog = document.querySelector("dialog")!;
           dialog.style.top = "44px";
           const region = document.createElement("div");
           region.dataset.designModule = "";
@@ -211,7 +220,9 @@ export default {
           dialog.close();
           region.append(dialog);
           dialog.showModal();
-          dialog.querySelector('button[aria-label="关闭"]').focus();
+          dialog
+            .querySelector<HTMLButtonElement>('button[aria-label="关闭"]')!
+            .focus();
           const style = document.createElement("style");
           style.textContent = ".tool-dialog::backdrop{background:transparent}";
           document.head.append(style);

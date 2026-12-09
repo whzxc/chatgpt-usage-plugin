@@ -1,4 +1,7 @@
-export function parseHex(value) {
+type Rgba = [red: number, green: number, blue: number, alpha: number];
+
+export function parseHex(value: string | null): Rgba | null {
+  if (value === null) return null;
   const m = /^#([0-9a-f]+)$/i.exec(value.trim());
   if (!m) return null;
   const h = m[1];
@@ -19,26 +22,26 @@ export function parseHex(value) {
   return null;
 }
 
-function toLinear(c) {
+function toLinear(c: number) {
   const s = c / 255;
   return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
 }
 
-function rgbToLab([r, g, b]) {
+function rgbToLab([r, g, b]: Rgba) {
   const lr = toLinear(r);
   const lg = toLinear(g);
   const lb = toLinear(b);
   const x = (0.4124564 * lr + 0.3575761 * lg + 0.1804375 * lb) / 0.95047;
   const y = 0.2126729 * lr + 0.7151522 * lg + 0.072175 * lb;
   const z = (0.0193339 * lr + 0.119192 * lg + 0.9503041 * lb) / 1.08883;
-  const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
   const fx = f(x);
   const fy = f(y);
   const fz = f(z);
   return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
 }
 
-export function deltaE2000(hexA, hexB) {
+export function deltaE2000(hexA: string | null, hexB: string | null) {
   const a = parseHex(hexA);
   const b = parseHex(hexB);
   if (!a || !b) return Infinity;
@@ -54,7 +57,7 @@ export function deltaE2000(hexA, hexB) {
   const a2p = (1 + G) * a2;
   const C1p = Math.hypot(a1p, b1);
   const C2p = Math.hypot(a2p, b2);
-  const h = (x, y) => {
+  const h = (x: number, y: number) => {
     if (x === 0 && y === 0) return 0;
     const deg = (Math.atan2(y, x) * 180) / Math.PI;
     return deg >= 0 ? deg : deg + 360;

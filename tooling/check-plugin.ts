@@ -2,7 +2,7 @@ import { mkdir, readFile, stat, mkdtemp, rm, access } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { checkManifests } from "./plugin-manifests.mjs";
+import { checkManifests } from "./plugin-manifests.ts";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 
@@ -68,6 +68,10 @@ async function accept() {
       }),
     );
     const tools = await client.listTools();
+    type ToolMetadata = {
+      ui?: { visibility?: string[]; resourceUri?: string };
+      "openai/ui"?: { entrypoints?: { type: string }[] };
+    };
     for (const name of [
       "usage_overview",
       "usage_task",
@@ -88,12 +92,13 @@ async function accept() {
     for (const tool of tools.tools.filter(
       (t) => !["usage_overview", "usage_task"].includes(t.name),
     )) {
+      const meta = tool._meta as ToolMetadata | undefined;
       if (
         !tool.inputSchema ||
         !tool.outputSchema ||
-        tool._meta?.ui?.visibility?.join() !== "app" ||
-        tool._meta?.ui?.resourceUri ||
-        tool._meta?.["openai/ui"]
+        meta?.ui?.visibility?.join() !== "app" ||
+        meta?.ui?.resourceUri ||
+        meta?.["openai/ui"]
       )
         throw new Error(`Invalid data tool contract: ${tool.name}`);
     }
@@ -102,14 +107,15 @@ async function accept() {
       ["usage_task", "thread"],
     ]) {
       const tool = tools.tools.find((tool) => tool.name === name);
-      const icon = tool.icons?.[0];
+      const icon = tool?.icons?.[0];
+      const meta = tool?._meta as ToolMetadata | undefined;
       const expected = await readFile(
         path.join(directory, "assets/entrypoint.svg"),
         "utf8",
       );
       if (
-        tool._meta?.["openai/ui"]?.entrypoints?.[0]?.type !== entry ||
-        !tool._meta?.ui?.resourceUri ||
+        meta?.["openai/ui"]?.entrypoints?.[0]?.type !== entry ||
+        !meta?.ui?.resourceUri ||
         icon?.sizes?.join() !== "20x20" ||
         icon?.src !==
           `data:image/svg+xml;base64,${Buffer.from(expected).toString("base64")}` ||
@@ -125,13 +131,16 @@ async function accept() {
     const resource = await client.readResource({
       uri: resources.resources[0].uri,
     });
-    const display = resource.contents[0]._meta?.["openai/ui"];
+    const [content] = resource.contents;
+    const display = content?._meta?.["openai/ui"] as
+      | { preferredDisplayMode?: string; availableDisplayModes?: string[] }
+      | undefined;
     if (
       display?.preferredDisplayMode !== "fullscreen" ||
       display?.availableDisplayModes?.join() !== "fullscreen"
     )
       throw new Error("Invalid resource display modes");
-    const html = resource.contents[0].text;
+    const html = content && "text" in content ? content.text : undefined;
     if (
       typeof html !== "string" ||
       !html.includes('<div id="root">') ||
@@ -148,20 +157,25 @@ async function accept() {
       throw new Error(
         "Bundled UI differs from this source build; rebuild the server bundle.",
       );
-    let overview;
+    type OverviewMetadata = {
+      range?: string;
+      summary?: { index?: { state?: string } };
+    };
+    let overview: Awaited<ReturnType<typeof client.callTool>> | undefined;
+    let initial: OverviewMetadata | undefined;
     for (let attempt = 0; attempt < 20; attempt++) {
       overview = await client.callTool({
         name: "usage_overview",
         arguments: {},
       });
-      if (overview._meta?.usageOverview?.summary?.index?.state === "ready")
-        break;
+      initial = overview._meta?.usageOverview as OverviewMetadata | undefined;
+      if (initial?.summary?.index?.state === "ready") break;
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     if (
-      overview._meta?.usageOverview?.summary?.index?.state !== "ready" ||
-      overview._meta?.usageOverview?.range !== "7d" ||
-      overview.content?.length !== 1
+      initial?.summary?.index?.state !== "ready" ||
+      initial?.range !== "7d" ||
+      overview?.content?.length !== 1
     )
       throw new Error("Standalone backend did not serve its usage panel");
     console.log(

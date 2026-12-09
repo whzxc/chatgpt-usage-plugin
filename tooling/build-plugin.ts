@@ -28,17 +28,19 @@ const result = await build({
     },
   },
 });
-const outputs = (Array.isArray(result) ? result : [result]).flatMap(
-  (r) => r.output,
-);
+const outputs = (Array.isArray(result) ? result : [result]).flatMap((r) => {
+  if (!("output" in r)) throw new Error("Expected Vite build output");
+  return r.output;
+});
 const js = outputs
   .filter((o) => o.type === "chunk")
   .map((o) => o.code)
   .join("\n")
   .replace(/<\/script/gi, "<\\/script");
 const css = outputs
-  .filter((o) => o.type === "asset" && o.fileName.endsWith(".css"))
-  .map((o) => o.source)
+  .flatMap((o) =>
+    o.type === "asset" && o.fileName.endsWith(".css") ? [o.source] : [],
+  )
   .join("\n");
 const compressed = gzipSync(js, { level: 9 });
 // Why: Set RFC 1952 OS byte to 255 (unknown) so macOS and Windows builds produce byte-identical archives.

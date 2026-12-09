@@ -1,4 +1,4 @@
-import { checkManifests } from "./plugin-manifests.mjs";
+import { checkManifests } from "./plugin-manifests.ts";
 import { execFileSync } from "node:child_process";
 import {
   chmod,
@@ -17,11 +17,12 @@ import path from "node:path";
 const temporaryRoot = fileURLToPath(new URL("../output/tmp/", import.meta.url));
 await mkdir(temporaryRoot, { recursive: true });
 const version = JSON.parse(await readFile("package.json", "utf8")).version;
-const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const git = (cwd, ...args) =>
+const hash = (bytes: Buffer) =>
+  createHash("sha256").update(bytes).digest("hex");
+const git = (cwd: string, ...args: string[]) =>
   execFileSync("git", ["-C", cwd, ...args], { encoding: "utf8" }).trim();
 const platforms = ["darwin-aarch64", "windows-x86_64"];
-async function files(root, prefix = "") {
+async function files(root: string, prefix = ""): Promise<string[]> {
   const out = [];
   for (const entry of await readdir(path.join(root, prefix), {
     withFileTypes: true,
@@ -42,7 +43,7 @@ if (mode === "assemble") {
   const temp = await mkdtemp(path.join(temporaryRoot, "usage-marketplace-"));
   try {
     const roots = [];
-    const binaries = {};
+    const binaries: Record<string, Record<string, string>> = {};
     for (const platform of platforms) {
       const name = `ChatGPT.Usage_${version}_${platform}.zip`;
       const archive = path.join(source, name);

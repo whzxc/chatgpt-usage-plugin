@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["tooling/**/*.ts", "adg.config.ts"],
+  "exclude": ["tooling/design-review"]
+}

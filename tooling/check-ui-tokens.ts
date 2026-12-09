@@ -1,32 +1,28 @@
+import allowlist from "./ui-token-allowlist.json" with { type: "json" };
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { deltaE2000, parseHex } from "./token-distance.mjs";
-import { walkFiles } from "./ui-paint.mjs";
+import { deltaE2000, parseHex } from "./token-distance.ts";
+import { walkFiles } from "./ui-paint.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const designTokensPath = path.join(root, "design/tokens.css");
 const uiTokensPath = path.join(root, "ui/tokens.css");
-const allowlist = JSON.parse(
-  readFileSync(
-    path.join(import.meta.dirname, "ui-token-allowlist.json"),
-    "utf8",
-  ),
-);
 const allowedSmallDiff = new Set((allowlist.entries ?? []).map((e) => e.token));
 
 const VALUE_NAME_RE =
   /--(?:white|black|gray|grey|slate|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|silver|gold)\b/i;
 
-function unwrapHostFallback(value) {
+function unwrapHostFallback(value: string) {
   const m = /^var\(\s*--[\w-]+\s*,\s*([\s\S]+)\)$/.exec(value.trim());
   return m
     ? m[1].replace(/\s+/g, " ").trim()
     : value.replace(/\s+/g, " ").trim();
 }
 
-function parseTokenBlocks(css, allowCssProps = false) {
+function parseTokenBlocks(css: string, allowCssProps = false) {
   const blocks = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
-  const selector = (block) => block[1].replace(/\/\*[\s\S]*?\*\//g, "").trim();
+  const selector = (block: RegExpMatchArray) =>
+    block[1].replace(/\/\*[\s\S]*?\*\//g, "").trim();
   const lightBlock = blocks.find((b) => selector(b) === ":root");
   const darkBlock = blocks.find(
     (b) => selector(b) === ':root[data-theme="dark"]',
@@ -34,10 +30,10 @@ function parseTokenBlocks(css, allowCssProps = false) {
   if (!lightBlock || !darkBlock) {
     throw new Error('Expected :root and :root[data-theme="dark"] blocks');
   }
-  const headings = [];
-  const motionTokens = new Set();
-  const parseDecls = (body, isLight = false) => {
-    const map = new Map();
+  const headings: string[] = [];
+  const motionTokens = new Set<string>();
+  const parseDecls = (body: string, isLight = false) => {
+    const map = new Map<string, string>();
     let heading;
     for (const raw of body.split(/(\/\*[\s\S]*?\*\/)|;/)) {
       if (!raw) continue;
@@ -87,17 +83,18 @@ if (JSON.stringify(designHeadings) !== JSON.stringify(ui.headings)) {
   );
 }
 
-for (const key of design.light.keys()) {
+for (const [key, designValue] of design.light) {
   if (VALUE_NAME_RE.test(key)) {
     errors.push(`Value-named token forbidden: ${key}`);
   }
-  if (!ui.light.has(key)) {
+  const uiValue = ui.light.get(key);
+  if (uiValue === undefined) {
     if (!design.motionTokens.has(key)) {
       errors.push(`Token ${key} missing from ui/tokens.css :root`);
     }
   } else {
-    const dVal = design.light.get(key).replace(/\s+/g, " ").trim();
-    const uVal = unwrapHostFallback(ui.light.get(key));
+    const dVal = designValue.replace(/\s+/g, " ").trim();
+    const uVal = unwrapHostFallback(uiValue);
     if (dVal !== uVal) {
       errors.push(
         `Token ${key} light fallback mismatch: design="${dVal}" ui="${uVal}"`,
@@ -117,9 +114,10 @@ for (const key of ui.light.keys()) {
 for (const key of design.dark.keys()) {
   if (!design.light.has(key))
     errors.push(`Dark token ${key} missing in design :root`);
-  if (!ui.dark.has(key))
+  const uiValue = ui.dark.get(key);
+  if (uiValue === undefined)
     errors.push(`Dark token ${key} missing in ui/tokens.css`);
-  else if (design.dark.get(key) !== unwrapHostFallback(ui.dark.get(key))) {
+  else if (design.dark.get(key) !== unwrapHostFallback(uiValue)) {
     errors.push(`Dark token ${key} mismatch between design and ui`);
   }
 }
@@ -137,7 +135,7 @@ for (const file of uiFiles) {
     if (rel === "ui/tokens.css" && /^\s*--[\w-]+\s*:/.test(line)) continue;
     for (const m of line.matchAll(/var\(\s*(--[\w-]+)/g)) {
       if (uiUsage.has(m[1])) {
-        uiUsage.set(m[1], uiUsage.get(m[1]) + 1);
+        uiUsage.set(m[1], (uiUsage.get(m[1]) ?? 0) + 1);
       }
     }
   }
@@ -147,8 +145,12 @@ for (const [key, count] of uiUsage) {
   if (count === 0) errors.push(`Unused token in ui/: ${key}`);
 }
 
-const isAlias = (value) => /^var\(--[\w-]+\)$/.test(value.trim());
-const resolveThemeColor = (tokens, key, seen = new Set()) => {
+const isAlias = (value: string) => /^var\(--[\w-]+\)$/.test(value.trim());
+const resolveThemeColor = (
+  tokens: Map<string, string>,
+  key: string,
+  seen = new Set<string>(),
+): string | null => {
   if (seen.has(key)) return null;
   seen.add(key);
   const val = tokens.get(key);
@@ -159,9 +161,9 @@ const resolveThemeColor = (tokens, key, seen = new Set()) => {
 };
 
 const effectiveDark = new Map([...design.light, ...design.dark]);
-const nonAliasPaintKeys = [...design.light.keys()].filter(
-  (k) => !isAlias(design.light.get(k)) && parseHex(design.light.get(k)),
-);
+const nonAliasPaintKeys = [...design.light]
+  .filter(([, value]) => !isAlias(value) && parseHex(value))
+  .map(([key]) => key);
 const allPaintKeys = [...design.light.keys()].filter((k) =>
   resolveThemeColor(design.light, k),
 );

@@ -81,7 +81,7 @@ const ALLOWED_KEYWORDS = new Set([
   "auto",
 ]);
 
-export function walkFiles(dir, extRe) {
+export function walkFiles(dir: string, extRe: RegExp): string[] {
   const out = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.name.startsWith(".")) continue;
@@ -92,11 +92,11 @@ export function walkFiles(dir, extRe) {
   return out.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
-function stripComments(css) {
+function stripComments(css: string) {
   return css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
 }
 
-function splitTopLevel(str, sep) {
+function splitTopLevel(str: string, sep: string) {
   const parts = [];
   let depth = 0;
   let quote = "";
@@ -123,7 +123,7 @@ function splitTopLevel(str, sep) {
   return parts;
 }
 
-function stripVarCalls(value) {
+function stripVarCalls(value: string) {
   let out = "";
   for (let i = 0; i < value.length; i++) {
     if (value.startsWith("var(", i)) {
@@ -143,7 +143,7 @@ function stripVarCalls(value) {
   return out;
 }
 
-function isPaintAllowed(prop, value) {
+function isPaintAllowed(prop: string, value: string) {
   if (!PAINT_PROPS.has(prop)) return true;
   const trimmed = value.trim();
   if (/^-?(?:0|0px)$/.test(trimmed)) return true;
@@ -168,7 +168,7 @@ function isPaintAllowed(prop, value) {
   return true;
 }
 
-export function scanCssPaint(file, root) {
+export function scanCssPaint(file: string, root: string) {
   const rel = path.relative(root, file).split(path.sep).join("/");
   const clean = stripComments(readFileSync(file, "utf8"));
   const findings = [];
@@ -201,7 +201,7 @@ export function scanCssPaint(file, root) {
   return findings;
 }
 
-export function scanTsxStylePaint(file, root) {
+export function scanTsxStylePaint(file: string, root: string) {
   const rel = path.relative(root, file).split(path.sep).join("/");
   const source = readFileSync(file, "utf8");
   const findings = [];

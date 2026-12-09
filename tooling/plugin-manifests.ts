@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { deepStrictEqual } from "node:assert/strict";
 import path from "node:path";
-import Ajv2020 from "ajv/dist/2020.js";
+import { Ajv2020, type ValidateFunction } from "ajv/dist/2020.js";
 
 const ajv = new Ajv2020({ allErrors: true });
-const validators = {};
+const validators: Record<string, ValidateFunction> = {};
 for (const name of ["plugin", "mcp"]) {
   validators[name] = ajv.compile(
     JSON.parse(
@@ -15,15 +15,18 @@ for (const name of ["plugin", "mcp"]) {
     ),
   );
 }
-export async function checkManifests(directory, version) {
-  const read = async (file) =>
+export async function checkManifests(
+  directory: string,
+  version: string,
+): Promise<{ command: string }> {
+  const read = async (file: string) =>
     JSON.parse(await readFile(path.join(directory, file), "utf8"));
   const manifest = await read("plugin.json"),
     config = await read("mcp.json");
   for (const [name, value] of [
     ["plugin", manifest],
     ["mcp", config],
-  ]) {
+  ] as const) {
     if (!validators[name](value))
       throw new Error(
         `${name}.json: ${ajv.errorsText(validators[name].errors)}`,
