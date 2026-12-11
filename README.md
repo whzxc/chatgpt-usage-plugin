@@ -51,7 +51,6 @@ Use Node 24.19+ (`24.x`) and npm on Apple Silicon macOS or Windows x64:
 
 ```sh
 npm ci
-adg check --json
 npm run check && npm run check:format && npm run build
 npm run dev           # loopback browser preview using real MCP backend
 npm run plugin:dev    # isolated usage@chatgpt-usage-dev host install
@@ -59,7 +58,7 @@ npm run plugin:build  # bundle, package, and validate static artifact
 npm run plugin:check  # accept built MCP launcher and read-only overview
 ```
 
-Run `npm run check` and `npm run plugin:check` under the [Home verification rules](https://github.com/whzxc/home/blob/main/agents/global.md#verification) (browser preview is not installed-host acceptance). The GitHub Actions workflow is manual-only; `publish=true` on a matching version tag advances `stable` and publishes release archives. Design sources live under `design/` using the global `adg` CLI (`npm run check:design`, `npm run dev:design`).
+Run `npm run check` and `npm run plugin:check` under the [Home verification rules](https://github.com/whzxc/home/blob/main/agents/global.md#verification) (browser preview is not installed-host acceptance). The GitHub Actions workflow is manual-only; `publish=true` on a matching version tag advances `stable` and publishes release archives. Optional design work uses the global `adg` CLI (`npm run check:design`, `npm run dev:design`).
 
 ## Estimates and caveats
 

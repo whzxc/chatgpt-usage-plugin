@@ -8,7 +8,7 @@
     "node": ">=24.19.0 <25"
   },
   "scripts": {
-    "check": "adg check --source-only && npm run check:vp && npm run check:types-and-ui && node tooling/check-repo.ts",
+    "check": "npm run check:vp && npm run check:types-and-ui && node tooling/check-repo.ts",
     "check:types-and-ui": "npm run typecheck && npm run check:ui",
     "check:ui": "node tooling/check-ui-styles.ts && node tooling/check-ui-consumers.ts && node tooling/check-ui-tokens.ts",
     "check:design": "adg check --read-only --json && tsc --noEmit -p design/tsconfig.json",
@@ -23,7 +23,7 @@
     "lint": "vp lint",
     "check:vp": "vp check",
     "dev:design": "node tooling/design-dev.ts",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p ui/tsconfig.json && tsc -p server/tsconfig.json && tsc -p tooling/design-review/tsconfig.json && tsc -p design/tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p ui/tsconfig.json && tsc -p server/tsconfig.json && tsc -p tooling/design-review/tsconfig.json"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.3.1",
