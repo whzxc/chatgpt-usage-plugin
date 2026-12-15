@@ -1,5 +1,6 @@
+import { specimens } from "../support/specimens";
 import { Frame } from "adg";
-import { frame } from "../support/frame";
+
 import { compact, axisCompact, money, percent } from "../support/format";
 import { baseTurn, cost } from "../fixtures/usage";
 import {
@@ -12,6 +13,7 @@ import {
 import { Section } from "../components/layout";
 import { Tooltip } from "../components/tooltip";
 export function ContextChart({
+  interactive = false,
   selected = false,
   gaps = false,
   unknownLimit = false,
@@ -21,6 +23,7 @@ export function ContextChart({
   selected?: boolean;
   gaps?: boolean;
   expanded?: boolean;
+  interactive?: boolean;
 }) {
   const data = contextCalls.map((c, i) => ({
       ...c,
@@ -54,7 +57,21 @@ export function ContextChart({
       title="上下文"
       actions={<span class="text-meta text-muted">每次请求的输入 tokens</span>}
     >
-      <div data-free>
+      <div
+        data-free
+        role={interactive ? "button" : undefined}
+        tabindex={interactive ? 0 : undefined}
+        data-adg-set={
+          interactive
+            ? selected
+              ? "context=normal"
+              : "context=selected"
+            : undefined
+        }
+        title={
+          interactive ? (selected ? "收起压缩节点" : "查看压缩节点") : undefined
+        }
+      >
         <svg
           viewBox={`0 0 ${width} ${chartHeight}`}
           class="w-full"
@@ -246,17 +263,20 @@ export function ContextAllocation({
 }
 
 export function ContextSection({
+  interactive = false,
   selected = false,
   gaps = false,
   unknownLimit = false,
 }: {
   selected?: boolean;
   gaps?: boolean;
+  interactive?: boolean;
   unknownLimit?: boolean;
 }) {
   return (
     <>
       <ContextChart
+        interactive={interactive}
         unknownLimit={unknownLimit}
         selected={selected}
         gaps={gaps}
@@ -268,63 +288,36 @@ export function ContextSection({
 
 export default () => [
   <Frame
-    {...frame("context", "chart-selected-compaction")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <ContextChart selected />
-    </div>
-  </Frame>,
+    {...specimens("context", [
+      {
+        name: "chart-selected-compaction",
+        title: "压缩节点",
+        children: <ContextChart selected />,
+      },
+      {
+        name: "chart-missing-measurements",
+        title: "缺少测量",
+        children: <ContextChart gaps />,
+      },
+      {
+        name: "chart-unknown-capacity",
+        title: "上限未知",
+        children: <ContextChart unknownLimit />,
+      },
+    ])}
+  />,
   <Frame
-    {...frame("context", "chart-missing-measurements")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <ContextChart gaps />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("context", "chart-unknown-capacity")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <ContextChart unknownLimit />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("context", "allocation-estimated")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <ContextAllocation />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("context", "allocation-unknown-capacity")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <ContextAllocation unknownLimit />
-    </div>
-  </Frame>,
+    {...specimens("context", [
+      {
+        name: "allocation-estimated",
+        title: "估算分配",
+        children: <ContextAllocation />,
+      },
+      {
+        name: "allocation-unknown-capacity",
+        title: "容量未知",
+        children: <ContextAllocation unknownLimit />,
+      },
+    ])}
+  />,
 ];

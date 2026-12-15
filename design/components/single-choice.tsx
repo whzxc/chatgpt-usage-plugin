@@ -4,12 +4,14 @@ import { selectionExamples } from "../fixtures/single-choice";
 import { Stack } from "./layout";
 export function SingleChoice({
   items,
+  axis,
   value,
   label,
   disabled = false,
   focus = false,
 }: {
   items: string[];
+  axis?: string;
   value: string;
   label: string;
   disabled?: boolean;
@@ -21,10 +23,11 @@ export function SingleChoice({
       aria-label={label}
       class="inline-flex self-start rounded-control bg-surface p-1 gap-1"
     >
-      {items.map((item) => (
+      {items.map((item, i) => (
         <button
           role="radio"
-          aria-checked={item === value}
+          data-adg-set={axis && item !== value ? axis + "=" + i : undefined}
+          aria-checked={String(item === value)}
           disabled={disabled}
           tabIndex={item === value ? 0 : -1}
           class={[
@@ -49,6 +52,7 @@ export function SingleChoice({
 export default () => [
   <Frame
     {...frame("single-choice", "selection")}
+    title="单选切换"
     width={undefined}
     capture={{ selector: "[data-design-specimen]", viewport: "720x2400" }}
   >

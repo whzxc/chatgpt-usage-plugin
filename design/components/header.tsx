@@ -1,5 +1,5 @@
 import { Frame } from "adg";
-import { frame } from "../support/frame";
+import { specimens } from "../support/specimens";
 import { headerExamples, headerUpdated } from "../fixtures/header";
 import { Button } from "./button";
 export function Header({
@@ -34,27 +34,21 @@ export function Header({
 }
 export default () => [
   <Frame
-    {...frame("header", "long-title")}
-    width={680}
-    capture={{ selector: "[data-design-specimen]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-specimen
-      class="w-full p-1 font-ui text-body leading-normal"
-    >
-      <Header {...headerExamples.longTitle} />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("header", "refreshing")}
-    width={680}
-    capture={{ selector: "[data-design-specimen]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-specimen
-      class="w-full p-1 font-ui text-body leading-normal"
-    >
-      <Header {...headerExamples.refreshing} />
-    </div>
-  </Frame>,
+    {...specimens(
+      "header",
+      [
+        {
+          name: "long-title",
+          title: "长任务标题",
+          children: <Header {...headerExamples.longTitle} />,
+        },
+        {
+          name: "refreshing",
+          title: "正在更新",
+          children: <Header {...headerExamples.refreshing} />,
+        },
+      ],
+      { component: true },
+    )}
+  />,
 ];

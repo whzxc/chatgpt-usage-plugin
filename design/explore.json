@@ -1,0 +1,43 @@
+{
+  "title": "Usage",
+  "entries": [
+    {
+      "id": "overview",
+      "title": "用量总览",
+      "description": "查看账户额度、用量趋势与任务排行",
+      "cover": "surfaces/overview.tsx#ready",
+      "states": []
+    },
+    {
+      "id": "task",
+      "title": "任务用量",
+      "description": "检查单个任务的上下文分配与各轮用量",
+      "cover": "surfaces/task.tsx#ready",
+      "states": []
+    },
+    {
+      "id": "turn",
+      "title": "轮次详情",
+      "description": "沿调用时间线定位模型请求和工具输出",
+      "cover": "surfaces/turn.tsx#completed",
+      "states": []
+    }
+  ],
+  "parts": {
+    "components/layout.tsx#Panel": {
+      "transparent": true
+    },
+    "components/layout.tsx#Stack": {
+      "transparent": true
+    },
+    "components/layout.tsx#Section": {
+      "transparent": true
+    },
+    "components/layout.tsx#Grid": {
+      "transparent": true
+    },
+    "modules/context.tsx#ContextSection": {
+      "transparent": true
+    }
+  }
+}

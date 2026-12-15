@@ -2,7 +2,7 @@ import type { Page } from "playwright-core";
 import fixtures from "./tooling/design-review/fixtures.json" with { type: "json" };
 import { waterfallPilot } from "./design/fixtures/waterfall-pilot.ts";
 export default {
-  requires: ">=0.17.18",
+  requires: ">=0.21.1",
   design: "design",
   output: "output/design",
   check: {

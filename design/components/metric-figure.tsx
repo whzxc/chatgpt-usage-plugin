@@ -1,5 +1,5 @@
 import { Frame } from "adg";
-import { frame } from "../support/frame";
+import { specimens } from "../support/specimens";
 import { metricExamples } from "../fixtures/metric-figure";
 import { Grid } from "./layout";
 export function MetricFigure({
@@ -44,27 +44,21 @@ export function MetricGrid({
 }
 export default () => [
   <Frame
-    {...frame("metric-figure", "grid-overview")}
-    width={680}
-    capture={{ selector: "[data-design-specimen]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-specimen
-      class="w-full p-1 font-ui text-body leading-normal"
-    >
-      <MetricGrid items={metricExamples.overview} />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("metric-figure", "grid-unknown")}
-    width={680}
-    capture={{ selector: "[data-design-specimen]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-specimen
-      class="w-full p-1 font-ui text-body leading-normal"
-    >
-      <MetricGrid items={metricExamples.unknown} small />
-    </div>
-  </Frame>,
+    {...specimens(
+      "metric-figure",
+      [
+        {
+          name: "grid-overview",
+          title: "用量指标",
+          children: <MetricGrid items={metricExamples.overview} />,
+        },
+        {
+          name: "grid-unknown",
+          title: "指标缺失",
+          children: <MetricGrid items={metricExamples.unknown} small />,
+        },
+      ],
+      { component: true },
+    )}
+  />,
 ];

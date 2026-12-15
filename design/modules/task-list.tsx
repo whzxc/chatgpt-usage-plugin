@@ -1,3 +1,4 @@
+import { specimens } from "../support/specimens";
 import { Frame, Icon } from "adg";
 import { frame } from "../support/frame";
 import { tasks, copy, type TaskRowData } from "../fixtures/usage";
@@ -41,12 +42,14 @@ export function Search({
 }
 export function TaskList({
   query = "",
+  interactive = false,
   empty = false,
   selected = false,
   data = tasks,
 }: {
   data?: typeof tasks;
   query?: string;
+  interactive?: boolean;
   empty?: boolean;
   selected?: boolean;
 }) {
@@ -63,7 +66,11 @@ export function TaskList({
         <div>
           <TaskColumns />
           {rows.map((task, i) => (
-            <TaskRow task={task} selected={selected && i === 0} />
+            <TaskRow
+              to={interactive && i === 0 ? "surfaces/task#ready" : undefined}
+              task={task}
+              selected={selected && i === 0}
+            />
           ))}
         </div>
       )}
@@ -92,10 +99,12 @@ export function TaskColumns() {
   );
 }
 export function TaskRow({
+  to,
   task,
   selected = false,
 }: {
   task: TaskRowData;
+  to?: string;
   selected?: boolean;
 }) {
   return (
@@ -111,6 +120,7 @@ export function TaskRow({
         <button
           class="text-body font-medium block w-full whitespace-normal break-words text-left"
           title={task.title}
+          data-adg-to={to}
         >
           <span>{task.title}</span>
         </button>
@@ -125,31 +135,22 @@ export function TaskRow({
 
 export default () => [
   <Frame
-    {...frame("task-list", "list-selected")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <TaskList selected />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("task-list", "list-search-empty")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <TaskList query={taskListExample.query} empty />
-    </div>
-  </Frame>,
+    {...specimens("task-list", [
+      {
+        name: "list-selected",
+        title: "选中任务",
+        children: <TaskList selected />,
+      },
+      {
+        name: "list-search-empty",
+        title: "搜索无结果",
+        children: <TaskList query={taskListExample.query} empty />,
+      },
+    ])}
+  />,
   <Frame
     {...frame("task-list", "row-selection-long")}
+    title="长任务标题"
     width={680}
     capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
   >
@@ -167,13 +168,11 @@ export default () => [
   </Frame>,
   <Frame
     {...frame("task-list", "search-field")}
+    title="任务搜索"
     width={188}
     capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
   >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal"
-    >
+    <div data-design-module class="w-full p-1 font-ui text-body leading-normal">
       <Stack>
         {searchExamples.map((p) => (
           <Search {...p} />

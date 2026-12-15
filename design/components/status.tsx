@@ -71,6 +71,7 @@ export function Status({
 export default () => [
   <Frame
     {...frame("status", "feedback")}
+    title="状态反馈"
     width={680}
     capture={{ selector: "[data-design-specimen]", viewport: "720x2400" }}
   >

@@ -1,3 +1,4 @@
+import { specimens } from "../support/specimens";
 import {
   quotaForms,
   quotaWindows,
@@ -103,6 +104,7 @@ export function QuotaSection({
 export default () => [
   <Frame
     {...frame("quota", "bar-windows")}
+    title="额度周期"
     width={680}
     capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
   >
@@ -118,29 +120,17 @@ export default () => [
     </div>
   </Frame>,
   <Frame
-    {...frame("quota", "section-credits-and-exhaustion")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <QuotaSection windows={quotaForms.slice(2)} credits />
-    </div>
-  </Frame>,
-  ...quotaStatusExamples.map(({ name, props }) => (
-    <Frame
-      {...frame("quota", name)}
-      width={680}
-      capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-    >
-      <div
-        data-design-module
-        class="w-full p-1 font-ui text-body leading-normal"
-      >
-        <QuotaSection {...props} />
-      </div>
-    </Frame>
-  )),
+    {...specimens("quota", [
+      {
+        name: "section-credits-and-exhaustion",
+        title: "积分与额度耗尽",
+        children: <QuotaSection windows={quotaForms.slice(2)} credits />,
+      },
+      ...quotaStatusExamples.map(({ name, title, props }) => ({
+        name,
+        title,
+        children: <QuotaSection {...props} />,
+      })),
+    ])}
+  />,
 ];

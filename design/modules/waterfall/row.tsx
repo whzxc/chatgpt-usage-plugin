@@ -64,6 +64,7 @@ export function WaterfallRow({
   return (
     <div
       data-adg-id={anchor}
+      data-call={call.id}
       role="treeitem"
       aria-level={child ? 2 : 1}
       aria-expanded={!child ? expanded : undefined}

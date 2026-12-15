@@ -1,3 +1,4 @@
+import { specimens } from "../../support/specimens";
 import { Frame } from "adg";
 import { frame } from "../../support/frame";
 import {
@@ -23,6 +24,8 @@ export function Waterfall({
   narrative = "collapsed",
   partial = false,
   all = false,
+  collapsed = false,
+  interactive = false,
   viewRange,
   pilot,
 }: {
@@ -31,17 +34,21 @@ export function Waterfall({
   narrative?: "collapsed" | "full" | "loading" | "error";
   partial?: boolean;
   all?: boolean;
+  collapsed?: boolean;
+  interactive?: boolean;
   viewRange?: [number, number];
   pilot?: { status: keyof typeof waterfallPilot; jumped: boolean };
 }) {
   const scene = pilot && waterfallPilot[pilot.status];
   const layout =
     pilot && scene && (pilot.jumped ? scene.jumped : scene.initial);
-  const expanded = all
-      ? turn.calls.filter((c) => c.kind === "model").map((c) => c.id)
-      : pilot?.status === "running"
-        ? ["r1", "r2"]
-        : ["r2"],
+  const expanded = collapsed
+      ? []
+      : all
+        ? turn.calls.filter((c) => c.kind === "model").map((c) => c.id)
+        : pilot?.status === "running"
+          ? ["r1", "r2"]
+          : ["r2"],
     visible = turn.calls.filter(
       (c) =>
         (!c.parent || expanded.includes(c.parent)) &&
@@ -141,7 +148,18 @@ export function Waterfall({
       </div>
       <Section
         title="调用时间线"
-        actions={<Button label={all ? "全部折叠" : "全部展开"} />}
+        actions={
+          <Button
+            change={
+              interactive
+                ? all
+                  ? "turn=collapsed"
+                  : "turn=expanded"
+                : undefined
+            }
+            label={all ? "全部折叠" : "全部展开"}
+          />
+        }
       >
         <Minimap turn={turn} range={range} />
         <TimeAxis range={range} />
@@ -157,6 +175,19 @@ export default () => [
       <Frame
         {...frame("waterfall", `waterfall-${status}${jumped ? "-jumped" : ""}`)}
         width={680}
+        title={
+          (status === "running" ? "进行中" : "已完成") +
+          (jumped ? " · 定位最慢调用" : "")
+        }
+        stateOf={jumped ? "waterfall-" + status : undefined}
+        links={
+          jumped
+            ? undefined
+            : {
+                '[data-adg-id="waterfall-slowest"]':
+                  "#waterfall-" + status + "-jumped",
+              }
+        }
         capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
       >
         <div
@@ -169,154 +200,85 @@ export default () => [
     )),
   ),
   <Frame
-    {...frame("waterfall", "waterfall-failed")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <Waterfall {...waterfallProps("failed")} />
-    </div>
-  </Frame>,
+    {...specimens("waterfall", [
+      {
+        name: "waterfall-failed",
+        title: "调用失败",
+        children: <Waterfall {...waterfallProps("failed")} />,
+      },
+      {
+        name: "waterfall-unknown",
+        title: "时间缺失",
+        children: <Waterfall {...waterfallProps("unknown")} />,
+      },
+      {
+        name: "waterfall-partial",
+        title: "部分加载",
+        children: <Waterfall {...waterfallProps("partial")} />,
+      },
+    ])}
+  />,
   <Frame
-    {...frame("waterfall", "waterfall-unknown")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <Waterfall {...waterfallProps("unknown")} />
-    </div>
-  </Frame>,
+    {...specimens("waterfall", [
+      {
+        name: "minimap-selected-range",
+        title: "已选时间范围",
+        children: <Minimap range={[7000, 24000]} selected={12000} />,
+      },
+      {
+        name: "minimap-loading-target",
+        title: "正在定位",
+        children: <Minimap busy />,
+      },
+    ])}
+  />,
   <Frame
-    {...frame("waterfall", "waterfall-partial")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <Waterfall {...waterfallProps("partial")} />
-    </div>
-  </Frame>,
+    {...specimens("waterfall", [
+      {
+        name: "row-branches",
+        title: "调用分支",
+        children: (
+          <Stack compact>
+            <TimeAxis />
+            {baseTurn.calls
+              .filter((c) => ["r1", "r2", "t2", "t3"].includes(c.id))
+              .map((c) => (
+                <WaterfallRow
+                  call={c}
+                  expanded={c.id === "r2"}
+                  focus={c.id === "t2"}
+                  selected={c.id === "t2"}
+                />
+              ))}
+          </Stack>
+        ),
+      },
+      {
+        name: "row-unknown",
+        title: "时间未知",
+        children: (
+          <WaterfallRow
+            call={variant("unknown").calls[0]}
+            turn={variant("unknown")}
+          />
+        ),
+      },
+    ])}
+  />,
   <Frame
-    {...frame("waterfall", "minimap-selected-range")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <Minimap range={[7000, 24000]} selected={12000} />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("waterfall", "minimap-loading-target")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <Minimap busy />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("waterfall", "row-branches")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <Stack compact>
-        <TimeAxis />
-        {baseTurn.calls
-          .filter((c) => ["r1", "r2", "t2", "t3"].includes(c.id))
-          .map((c) => (
-            <WaterfallRow
-              call={c}
-              expanded={c.id === "r2"}
-              focus={c.id === "t2"}
-              selected={c.id === "t2"}
-            />
-          ))}
-      </Stack>
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("waterfall", "row-unknown")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <WaterfallRow
-        call={variant("unknown").calls[0]}
-        turn={variant("unknown")}
-      />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("waterfall", "request-details-collapsed")}
-    fixture="cup-request-details-collapsed"
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <RequestDetails narrative="collapsed" />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("waterfall", "request-details-full")}
-    fixture="cup-request-details-full"
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <RequestDetails narrative="full" />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("waterfall", "request-details-loading")}
-    fixture="cup-request-details-loading"
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <RequestDetails narrative="loading" />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("waterfall", "request-details-error")}
-    fixture="cup-request-details-error"
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <RequestDetails narrative="error" />
-    </div>
-  </Frame>,
+    {...specimens(
+      "waterfall",
+      (["collapsed", "full", "loading", "error"] as const).map((narrative) => ({
+        name: "request-details-" + narrative,
+        fixture: "cup-request-details-" + narrative,
+        title: {
+          collapsed: "收起内容",
+          full: "完整内容",
+          loading: "读取中",
+          error: "读取失败",
+        }[narrative],
+        children: <RequestDetails narrative={narrative} />,
+      })),
+    )}
+  />,
 ];

@@ -1,5 +1,5 @@
 import { Frame } from "adg";
-import { frame } from "../support/frame";
+import { specimens } from "../support/specimens";
 import { copy } from "../fixtures/usage";
 import { usageSummaryExamples } from "../fixtures/overview";
 import { Section } from "../components/layout";
@@ -46,18 +46,15 @@ export function UsageSummary({
     </Section>
   );
 }
-export default () =>
-  usageSummaryExamples.map(({ name, props }) => (
-    <Frame
-      {...frame("usage-summary", name)}
-      width={680}
-      capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-    >
-      <div
-        data-design-module
-        class="w-full p-1 font-ui text-body leading-normal"
-      >
-        <UsageSummary {...props} />
-      </div>
-    </Frame>
-  ));
+export default () => (
+  <Frame
+    {...specimens(
+      "usage-summary",
+      usageSummaryExamples.map(({ name, title, props }) => ({
+        name,
+        title,
+        children: <UsageSummary {...props} />,
+      })),
+    )}
+  />
+);

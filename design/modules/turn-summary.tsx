@@ -1,3 +1,4 @@
+import { specimens } from "../support/specimens";
 import { turnHeaderExamples } from "../fixtures/turn-summary";
 import { Frame, Icon } from "adg";
 import { frame } from "../support/frame";
@@ -25,7 +26,8 @@ export function TurnHeader({
   const t = totals(turn.calls);
   return (
     <button
-      aria-expanded={open}
+      aria-expanded={String(open)}
+      data-adg-part="turn-header"
       class={`w-full flex items-start gap-3 text-left rounded-control ${focus ? "outline-2 outline-focus outline-offset-2" : ""}`}
     >
       <span class="text-meta rounded-control bg-surface px-2 py-1 shrink-0">
@@ -89,6 +91,7 @@ export function TurnSummary({
 export default () => [
   <Frame
     {...frame("turn-summary", "header-states")}
+    title="轮次状态"
     width={680}
     capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
   >
@@ -104,27 +107,17 @@ export default () => [
     </div>
   </Frame>,
   <Frame
-    {...frame("turn-summary", "summary-loading")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <TurnSummary loading />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("turn-summary", "summary-error")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <TurnSummary error="无法读取轮次" />
-    </div>
-  </Frame>,
+    {...specimens("turn-summary", [
+      {
+        name: "summary-loading",
+        title: "读取轮次",
+        children: <TurnSummary loading />,
+      },
+      {
+        name: "summary-error",
+        title: "读取失败",
+        children: <TurnSummary error="无法读取轮次" />,
+      },
+    ])}
+  />,
 ];

@@ -1,3 +1,4 @@
+import { specimens } from "../support/specimens";
 import { Frame } from "adg";
 import { frame } from "../support/frame";
 import { bytes, utf8, duration } from "../support/format";
@@ -115,91 +116,31 @@ export function ToolBody({
 
 export default () => [
   <Frame
-    {...frame("tool-dialog", "dialog-ready")}
-    width={728}
-    capture={{ selector: "[data-design-module]", viewport: "728x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <ToolDialog />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("tool-dialog", "dialog-long")}
-    width={728}
-    capture={{ selector: "[data-design-module]", viewport: "728x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <ToolDialog {...toolDialogProps("long")} />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("tool-dialog", "dialog-loading")}
-    width={728}
-    capture={{ selector: "[data-design-module]", viewport: "728x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <ToolDialog {...toolDialogProps("loading")} />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("tool-dialog", "dialog-error")}
-    width={728}
-    capture={{ selector: "[data-design-module]", viewport: "728x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <ToolDialog {...toolDialogProps("error")} />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("tool-dialog", "dialog-failed")}
-    width={728}
-    capture={{ selector: "[data-design-module]", viewport: "728x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <ToolDialog {...toolDialogProps("failed")} />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("tool-dialog", "dialog-copy-error")}
-    width={728}
-    capture={{ selector: "[data-design-module]", viewport: "728x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <ToolDialog {...toolDialogProps("copy-error")} />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("tool-dialog", "dialog-unknown")}
-    width={728}
-    capture={{ selector: "[data-design-module]", viewport: "728x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <ToolDialog {...toolDialogProps("unknown")} />
-    </div>
-  </Frame>,
+    {...specimens(
+      "tool-dialog",
+      Object.entries({
+        ready: "工具调用",
+        long: "长输出",
+        loading: "读取中",
+        error: "读取失败",
+        failed: "调用失败",
+        "copy-error": "复制失败",
+        unknown: "数据缺失",
+      }).map(([name, title]) => ({
+        name: "dialog-" + name,
+        title,
+        children: <ToolDialog {...toolDialogProps(name)} />,
+      })),
+      { dialog: true },
+    )}
+    links={{
+      '[aria-label="关闭"]': "back",
+      '[aria-label="重试"]': "#dialog-ready",
+    }}
+  />,
   <Frame
     {...frame("tool-dialog", "body-truncated")}
+    title="截断输出"
     width={680}
     capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
   >

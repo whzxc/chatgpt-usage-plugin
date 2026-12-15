@@ -1,3 +1,4 @@
+import { specimens } from "../support/specimens";
 import { Frame } from "adg";
 import { frame } from "../support/frame";
 import { compact, axisCompact, money } from "../support/format";
@@ -7,11 +8,13 @@ import { Section, Grid } from "../components/layout";
 import { SingleChoice } from "../components/single-choice";
 import { Tooltip } from "../components/tooltip";
 export function UsageChart({
+  interactive = false,
   metric = "Tokens",
   selected,
   mode = "daily",
 }: {
   metric?: string;
+  interactive?: boolean;
   selected?: number;
   mode?: "daily" | "hourly" | "single";
 }) {
@@ -30,7 +33,12 @@ export function UsageChart({
     <Section
       title={mode === "hourly" ? "今天每小时用量" : "每日用量"}
       actions={
-        <SingleChoice label="图表指标" items={copy.metrics} value={metric} />
+        <SingleChoice
+          label="图表指标"
+          axis={interactive ? "metric" : undefined}
+          items={copy.metrics}
+          value={metric}
+        />
       }
     >
       <div data-free class="flex gap-3 text-meta text-muted">
@@ -110,55 +118,28 @@ export function Legend({
 
 export default () => [
   <Frame
-    {...frame("usage-trend", "chart-tokens")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <UsageChart />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("usage-trend", "chart-selected")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <UsageChart selected={4} />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("usage-trend", "chart-hourly-cost")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <UsageChart mode="hourly" metric="费用" selected={14} />
-    </div>
-  </Frame>,
-  <Frame
-    {...frame("usage-trend", "chart-single-model")}
-    width={680}
-    capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
-  >
-    <div
-      data-design-module
-      class="w-full p-1 font-ui text-body leading-normal flex flex-col gap-6"
-    >
-      <UsageChart mode="single" />
-    </div>
-  </Frame>,
+    {...specimens("usage-trend", [
+      { name: "chart-tokens", title: "每日 Tokens", children: <UsageChart /> },
+      {
+        name: "chart-selected",
+        title: "选中日期",
+        children: <UsageChart selected={4} />,
+      },
+      {
+        name: "chart-hourly-cost",
+        title: "每小时费用",
+        children: <UsageChart mode="hourly" metric="费用" selected={14} />,
+      },
+      {
+        name: "chart-single-model",
+        title: "单一模型",
+        children: <UsageChart mode="single" />,
+      },
+    ])}
+  />,
   <Frame
     {...frame("usage-trend", "legend-models")}
+    title="模型图例"
     width={680}
     capture={{ selector: "[data-design-module]", viewport: "720x2400" }}
   >

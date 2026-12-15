@@ -8,6 +8,7 @@ export function Button({
   busy = false,
   focus = false,
   anchor,
+  change,
 }: {
   label: string;
   icon?: string;
@@ -15,10 +16,12 @@ export function Button({
   busy?: boolean;
   focus?: boolean;
   anchor?: string;
+  change?: string;
 }) {
   return (
     <button
       data-adg-id={anchor}
+      data-adg-set={change}
       aria-label={label}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
@@ -44,6 +47,7 @@ export function Button({
 export default () => [
   <Frame
     {...frame("button", "actions")}
+    title="操作按钮"
     width={undefined}
     capture={{ selector: "[data-design-button-actions]", viewport: "720x2400" }}
   >

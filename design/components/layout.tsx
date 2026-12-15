@@ -60,6 +60,7 @@ export function Section({
 export default () => [
   <Frame
     {...frame("layout", "panel-shell")}
+    title="面板布局"
     width={728}
     capture={{ selector: "[data-design-specimen]", viewport: "720x2400" }}
   >
